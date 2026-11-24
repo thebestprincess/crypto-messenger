@@ -25,23 +25,23 @@ struct StrongType
     constexpr auto operator<=>(const StrongType&) const = default;
 };
 
+using UserId = StrongType<std::uint64_t, struct UserIdTag>;
+using ChatId = StrongType<std::uint64_t, struct ChatIdTag>;
+using MessageId = StrongType<std::uint64_t, struct MessageIdTag>;
+
+} // namespace shd
+
 template <typename T, typename Tag, typename CharT>
-struct std::formatter<StrongType<T, Tag>, CharT> : std::formatter<T, CharT>
+struct std::formatter<shd::StrongType<T, Tag>, CharT> : std::formatter<T, CharT>
 {
     template <typename FormatContext>
     auto format(
-        const StrongType<T, Tag>& id,
+        const shd::StrongType<T, Tag>& id,
         FormatContext& ctx
     ) const
     {
         return std::formatter<T, CharT>::format(id.value, ctx);
     }
 };
-
-using UserId = StrongType<std::uint64_t, struct UserIdTag>;
-using ChatId = StrongType<std::uint64_t, struct ChatIdTag>;
-using MessageId = StrongType<std::uint64_t, struct MessageIdTag>;
-
-} // namespace shd
 
 #endif // SHARED_IDS_HPP
