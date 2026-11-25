@@ -8,7 +8,15 @@
 
 namespace shd
 {
-enum class Algorithm : std::uint8_t { Camellia, RC5 };
+enum class Algorithm : std::uint8_t
+{
+    Camellia128,
+    Camellia192,
+    Camellia256,
+    RC5_32_12_16,
+    RC5_32_20_16,
+    RC5_64_20_32,
+};
 enum class Mode : std::uint8_t { ECB, CBC, PCBC, OFB, CFB, CTR };
 enum class Padding : std::uint8_t { None, Zeros, ANSI_X923, PKCS7, ISO_10126 };
 
@@ -66,7 +74,7 @@ constexpr auto error_message(ConfigError err) noexcept
 
 class ChatConfig final
 {
-    Algorithm algo_ { Algorithm::Camellia };
+    Algorithm algo_ { Algorithm::Camellia128 };
     Mode mode_ { Mode::CBC };
     Padding pad_ { Padding::PKCS7 };
 
@@ -128,9 +136,7 @@ private:
 };
 
 [[nodiscard]]
-constexpr auto to_string(
-    Mode mode
-) noexcept
+constexpr auto to_string(Mode mode) noexcept
     -> std::string_view
 {
     switch (mode)
@@ -146,9 +152,7 @@ constexpr auto to_string(
 }
 
 [[nodiscard]]
-constexpr auto to_string(
-    Padding pad
-) noexcept
+constexpr auto to_string(Padding pad) noexcept
     -> std::string_view
 {
     switch (pad)
@@ -163,15 +167,17 @@ constexpr auto to_string(
 }
 
 [[nodiscard]]
-constexpr auto to_string(
-    Algorithm algo
-) noexcept
+constexpr auto to_string(Algorithm algo) noexcept
     -> std::string_view
 {
     switch (algo)
     {
-        case Algorithm::Camellia: return "Camellia";
-        case Algorithm::RC5: return "RC5";
+        case Algorithm::Camellia128: return "Camellia128";
+        case Algorithm::Camellia192: return "Camellia192";
+        case Algorithm::Camellia256: return "Camellia256";
+        case Algorithm::RC5_32_12_16: return "RC5_32_12_16";
+        case Algorithm::RC5_32_20_16: return "RC5_32_20_16";
+        case Algorithm::RC5_64_20_32: return "RC5_64_20_32";
     }
     return "Unknown";
 }

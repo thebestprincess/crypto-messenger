@@ -28,7 +28,7 @@ public:
 
     explicit constexpr SecretType(const T& v) noexcept(std::is_nothrow_copy_constructible_v<T>)
         : value_(v) {}
-    explicit constexpr SecretType(T&& v) noexcept(std::is_nothrow_copy_constructible_v<T>)
+    explicit constexpr SecretType(T&& v) noexcept(std::is_nothrow_move_constructible_v<T>)
         : value_(std::move(v)) {}
 
     SecretType(const SecretType&) = delete;
@@ -38,6 +38,8 @@ public:
     SecretType& operator=(SecretType&&) noexcept(std::is_nothrow_move_assignable_v<T>) = default;
 
 public:
+
+    // UNSAFE
     [[nodiscard]]
     constexpr const T& expose() const noexcept
     {
@@ -47,13 +49,12 @@ public:
     friend constexpr bool operator==(
         const SecretType& lhs,
         const SecretType& rhs
-    )
+    ) noexcept
         requires EqualityComparable<T>
     {
         return lhs.value_ == rhs.value_;
     }
 };
-
 
 template <typename T, typename Tag>
 std::ostream& operator<<(
