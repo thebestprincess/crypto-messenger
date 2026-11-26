@@ -19,7 +19,7 @@ struct StrongType
 
     explicit constexpr StrongType(const T& v) noexcept(std::is_nothrow_copy_constructible_v<T>)
         : value(v) {}
-    explicit constexpr StrongType(T&& v) noexcept(std::is_nothrow_copy_constructible_v<T>)
+    explicit constexpr StrongType(T&& v) noexcept(std::is_nothrow_move_constructible_v<T>)
         : value(std::move(v)) {}
 
     constexpr auto operator<=>(const StrongType&) const = default;
@@ -41,6 +41,15 @@ struct std::formatter<shd::StrongType<T, Tag>, CharT> : std::formatter<T, CharT>
     ) const
     {
         return std::formatter<T, CharT>::format(id.value, ctx);
+    }
+};
+
+template <typename T, typename Tag>
+struct std::hash<shd::StrongType<T, Tag>>
+{
+    std::size_t operator()(const shd::StrongType<T, Tag>& id) const noexcept
+    {
+        return std::hash<T>{}(id.value);
     }
 };
 
