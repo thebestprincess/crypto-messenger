@@ -2,9 +2,14 @@
 #define SHARED_CHAT_CONFIG_HPP
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
-#include <format>
 #include <expected>
+#include <format>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
 
 namespace shd
 {
@@ -72,20 +77,50 @@ constexpr auto error_message(ConfigError err) noexcept
     return "Incorrect configuration.";
 }
 
+[[nodiscard]]
+constexpr auto get_iv_size(
+    Algorithm algo,
+    Mode mode
+) noexcept
+    -> std::size_t
+{
+    if (mode == Mode::ECB)
+    {
+        return 0UZ;
+    }
+
+    switch (algo)
+    {
+        case Algorithm::Camellia128:
+        case Algorithm::Camellia192:
+        case Algorithm::Camellia256:
+        case Algorithm::RC5_64_20_32:
+            return 128UZ;
+        case Algorithm::RC5_32_12_16:
+        case Algorithm::RC5_32_20_16:
+            return 64UZ;
+    }
+
+    std::unreachable();
+}
+
 class ChatConfig final
 {
     Algorithm algo_ { Algorithm::Camellia128 };
     Mode mode_ { Mode::CBC };
     Padding pad_ { Padding::PKCS7 };
+    std::size_t iv_size_ { 128UZ };
 
     explicit constexpr ChatConfig(
         Algorithm algo,
         Mode mode,
-        Padding pad
+        Padding pad,
+        std::size_t iv_size
     ) noexcept
         : algo_(algo)
         , mode_(mode)
         , pad_(pad)
+        , iv_size_(iv_size)
     {}
 
 public:
@@ -107,15 +142,13 @@ public:
         {
             return std::unexpected(error_message(ConfigError::ModeWithoutPadding));
         }
-        return ChatConfig(algo, mode, pad);
+        return ChatConfig(algo, mode, pad, get_iv_size(algo, mode));
     }
 
-    [[nodiscard]]
-    constexpr Algorithm algorithm() const noexcept { return algo_; }
-    [[nodiscard]]
-    constexpr Mode mode() const noexcept { return mode_; }
-    [[nodiscard]]
-    constexpr Padding pad() const noexcept { return pad_; }
+    [[nodiscard]] constexpr auto algorithm() const noexcept -> Algorithm { return algo_; }
+    [[nodiscard]] constexpr auto mode() const noexcept -> Mode { return mode_; }
+    [[nodiscard]] constexpr auto pad() const noexcept -> Padding { return pad_; }
+    [[nodiscard]] constexpr auto iv_size() const noexcept -> std::size_t { return iv_size_; }
 
     [[nodiscard]]
     friend constexpr bool operator==(
@@ -192,17 +225,15 @@ struct std::formatter<shd::ChatConfig> : std::formatter<std::string_view>
         std::format_context& ctx
     ) const
     {
-        std::string buf {
-            std::format(
-                "Algorithm: {}, mode: {}, padding: {}",
-                shd::to_string(cfg.algorithm()),
-                shd::to_string(cfg.mode()),
-                shd::to_string(cfg.pad())
-            )
-        };
-
-        return std::formatter<std::string_view>::format(buf, ctx);
-    }
+        return std::format_to(
+            ctx.out(),
+            "Algorithm: {}, mode: {}, padding: {}, iv_size: {}",
+            shd::to_string(cfg.algorithm()),
+            shd::to_string(cfg.mode()),
+            shd::to_string(cfg.pad()),
+            std::to_string(cfg.iv_size())
+        );
+}
 };
 
 #endif // SHARED_CHAT_CONFIG_HPP
