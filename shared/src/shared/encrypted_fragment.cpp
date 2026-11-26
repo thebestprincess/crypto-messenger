@@ -38,15 +38,15 @@ auto EncryptedFragment::create(
 ) noexcept
     -> std::expected<EncryptedFragment, FragmentError>
 {
-    if (message_id.value == 0)
+    if (message_id.value() == 0)
     {
         return std::unexpected(FragmentError::InvalidMessageId);
     }
-    if (sender_id.value == 0)
+    if (sender_id.value() == 0)
     {
         return std::unexpected(FragmentError::InvalidSenderId);
     }
-    if (chat_id.value == 0)
+    if (chat_id.value() == 0)
     {
         return std::unexpected(FragmentError::InvalidChatId);
     }

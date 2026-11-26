@@ -1,55 +1,92 @@
 #ifndef SHARED_IDS_HPP
 #define SHARED_IDS_HPP
 
+#include <concepts>
 #include <cstdint>
+#include <expected>
 #include <format>
 #include <type_traits>
-#include <utility>
 
 namespace shd
 {
-
-template <typename T, typename Tag>
-struct StrongType
+namespace detail
 {
-    T value;
 
+template <typename T>
+concept IdIntegral = std::unsigned_integral<T> &&
+                     !std::same_as<std::remove_cv_t<T>, bool>;
+
+template <typename Tag>
+concept IdTag = std::is_empty_v<Tag>;
+
+} // namespace shd::detail
+
+enum class IdError
+{
+    NonPositive
+};
+
+template <detail::IdIntegral T, detail::IdTag Tag>
+class IdType final
+{
+    T value_;
+
+    explicit constexpr IdType(T v) noexcept
+        : value_(v)
+    {}
+
+public:
     using value_type = T;
     using tag_type = Tag;
 
-    explicit constexpr StrongType(const T& v) noexcept(std::is_nothrow_copy_constructible_v<T>)
-        : value(v) {}
-    explicit constexpr StrongType(T&& v) noexcept(std::is_nothrow_move_constructible_v<T>)
-        : value(std::move(v)) {}
+    [[nodiscard]]
+    static constexpr auto create(T val) noexcept
+        -> std::expected<IdType, IdError>
+    {
+        if (val == T{ 0 })
+        {
+            return std::unexpected(IdError::NonPositive);
+        }
+        return IdType{ val };
+    }
 
-    constexpr auto operator<=>(const StrongType&) const = default;
+    [[nodiscard]] constexpr auto value() const noexcept -> T { return value_; }
+
+    constexpr auto operator<=>(const IdType&) const noexcept = default;
 };
 
-using UserId = StrongType<std::uint64_t, struct UserIdTag>;
-using ChatId = StrongType<std::uint64_t, struct ChatIdTag>;
-using MessageId = StrongType<std::uint64_t, struct MessageIdTag>;
+struct UserIdTag final {};
+using UserId = IdType<std::uint64_t, UserIdTag>;
+
+struct ChatIdTag final {};
+using ChatId = IdType<std::uint64_t, ChatIdTag>;
+
+struct MessageIdTag final {};
+using MessageId = IdType<std::uint64_t, MessageIdTag>;
 
 } // namespace shd
 
-template <typename T, typename Tag, typename CharT>
-struct std::formatter<shd::StrongType<T, Tag>, CharT> : std::formatter<T, CharT>
+template <shd::detail::IdIntegral T, typename Tag, typename CharT>
+struct std::formatter<shd::IdType<T, Tag>, CharT> : std::formatter<T, CharT>
 {
     template <typename FormatContext>
     auto format(
-        const shd::StrongType<T, Tag>& id,
+        const shd::IdType<T, Tag>& id,
         FormatContext& ctx
     ) const
     {
-        return std::formatter<T, CharT>::format(id.value, ctx);
+        return std::formatter<T, CharT>::format(id.value(), ctx);
     }
 };
 
-template <typename T, typename Tag>
-struct std::hash<shd::StrongType<T, Tag>>
+template <shd::detail::IdIntegral T, typename Tag>
+struct std::hash<shd::IdType<T, Tag>>
 {
-    std::size_t operator()(const shd::StrongType<T, Tag>& id) const noexcept
+    [[nodiscard]]
+    auto operator()(const shd::IdType<T, Tag>& id) const noexcept
+        -> std::size_t
     {
-        return std::hash<T>{}(id.value);
+        return std::hash<T>{}(id.value());
     }
 };
 
