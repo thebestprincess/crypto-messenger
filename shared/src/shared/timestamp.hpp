@@ -37,7 +37,7 @@ constexpr auto error_message(TimestampError error) noexcept
 class TimestampTz final
 {
 public:
-    using duration = std::chrono::nanoseconds;
+    using duration = std::chrono::microseconds;
     using sys_tp = std::chrono::sys_time<duration>;
 
 private:
@@ -65,7 +65,7 @@ public:
     }
 
     [[nodiscard]]
-    constexpr auto to_epoch_su() const noexcept
+    constexpr auto to_epoch_us() const noexcept
         -> std::uint64_t
     {
         return utc_time_.time_since_epoch().count();
@@ -86,12 +86,12 @@ public:
     }
 
     [[nodiscard]]
-    constexpr auto to_zoned_string(std::string_view iana_tz) const noexcept
+    auto to_zoned_string(std::string_view iana_tz) const
         -> std::string
     {
         const auto* tz { std::chrono::locate_zone(iana_tz) };
         const std::chrono::zoned_time zt { tz, utc_time_ };
-        return std::format("{:%Y-%m-$dT%H:%M:%S%z}", zt);
+        return std::format("{:%Y-%m-%dT%H:%M:%S%z}", zt);
     }
 
     [[nodiscard]]

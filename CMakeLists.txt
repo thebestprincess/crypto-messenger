@@ -55,8 +55,8 @@ if(ENABLE_SANITIZERS)
     endif()
 endif()
 
-# add_subdirectory(shared)
-# add_subdirectory(proto)
+add_subdirectory(shared)
+add_subdirectory(proto)
 
 if(BUILD_SERVER)
     add_subdirectory(server)
