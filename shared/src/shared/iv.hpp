@@ -86,22 +86,22 @@ public:
 
     [[nodiscard]]
     static auto generate(std::size_t length) noexcept
-        -> std::expected<InitializationVector, std::string_view>;
+        -> std::expected<InitializationVector, IvError>;
 
     [[nodiscard]]
     static constexpr auto from_bytes(
         std::span<const std::byte> bytes,
         std::size_t expected_length
     ) noexcept
-        -> std::expected<InitializationVector, std::string_view>
+        -> std::expected<InitializationVector, IvError>
     {
         if (auto check = validate_length(expected_length); !check)
         {
-            return std::unexpected(error_message(check.error()));
+            return std::unexpected(check.error());
         }
         if (bytes.size() != expected_length)
         {
-            return std::unexpected(error_message(IvError::SizeMismatch));
+            return std::unexpected(IvError::SizeMismatch);
         }
 
         Buffer buf{};

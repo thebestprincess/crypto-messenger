@@ -81,7 +81,7 @@ public:
 
     [[nodiscard]]
     static auto parse_iso8601(std::string_view input)
-        -> std::expected<TimestampTz, std::string_view>;
+        -> std::expected<TimestampTz, TimestampError>;
 
 public:
     friend constexpr auto operator<=>(const TimestampTz&, const TimestampTz&) noexcept = default;

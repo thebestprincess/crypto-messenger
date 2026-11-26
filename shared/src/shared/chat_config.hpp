@@ -136,11 +136,11 @@ public:
         Mode mode,
         Padding pad
     ) noexcept
-        -> std::expected<ChatConfig, std::string_view>
+        -> std::expected<ChatConfig, ConfigError>
     {
         if (!is_padding_allowed(mode, pad))
         {
-            return std::unexpected(error_message(ConfigError::ModeWithoutPadding));
+            return std::unexpected(ConfigError::ModeWithoutPadding);
         }
         return ChatConfig(algo, mode, pad, get_iv_size(algo, mode));
     }

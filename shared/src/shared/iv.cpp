@@ -30,17 +30,17 @@ bool InitializationVector::fill_csprng(std::span<std::byte> out) noexcept
 }
 
 auto InitializationVector::generate(std::size_t length) noexcept
-    -> std::expected<InitializationVector, std::string_view>
+    -> std::expected<InitializationVector, IvError>
 {
     if (auto check = validate_length(length); !check)
     {
-        return std::unexpected(error_message(check.error()));
+        return std::unexpected(check.error());
     }
 
     Buffer buf{};
     if (!fill_csprng(std::span<std::byte> { buf.data(), length }))
     {
-        return std::unexpected(error_message(IvError::EntropyFailure));
+        return std::unexpected(IvError::EntropyFailure);
     }
 
     return InitializationVector(buf, length);

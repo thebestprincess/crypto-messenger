@@ -20,7 +20,7 @@ auto TimestampTz::to_zoned_string(std::string_view iana_tz) const
 }
 
 auto TimestampTz::parse_iso8601(std::string_view input)
-    -> std::expected<TimestampTz, std::string_view>
+    -> std::expected<TimestampTz, TimestampError>
 {
     std::istringstream in { std::string{input} };
     sys_tp tp{};
@@ -38,6 +38,6 @@ auto TimestampTz::parse_iso8601(std::string_view input)
         return TimestampTz{tp};
     }
 
-    return std::unexpected(error_message(TimestampError::InvalidFormat));
+    return std::unexpected(TimestampError::InvalidFormat);
 }
 };
