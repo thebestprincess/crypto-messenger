@@ -26,6 +26,7 @@ class MessengerRecipe(ConanFile):
         self.requires("grpc/1.84.0")
         self.requires("spdlog/1.17.0")
         self.requires("openssl/3.6.5")
+        self.requires("libsodium/1.0.22")
 
         if self.options.with_server:
             self.requires("libpqxx/8.0.2")
