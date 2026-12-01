@@ -11,13 +11,13 @@ class SodiumPasswordHasher final : public ports::driven::IPasswordHasher
 public:
     SodiumPasswordHasher();
 
-    [[nodiscard]] auto hash(std::string_view raw) const noexcept
+    [[nodiscard]] auto hash(std::string_view raw) const
         -> std::expected<domain::PasswordHash, ports::driven::PasswordHasherError> override;
 
     [[nodiscard]] auto verify(
         std::string_view raw,
         const domain::PasswordHash& hash
-    ) const noexcept -> std::expected<bool, ports::driven::PasswordHasherError> override;
+    ) const -> std::expected<bool, ports::driven::PasswordHasherError> override;
 };
 
 

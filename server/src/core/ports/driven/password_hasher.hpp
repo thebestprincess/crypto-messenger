@@ -21,14 +21,14 @@ public:
     virtual ~IPasswordHasher() = default;
 
     [[nodiscard]]
-    virtual auto hash(std::string_view raw) const noexcept
+    virtual auto hash(std::string_view raw) const
         -> std::expected<domain::PasswordHash, PasswordHasherError> = 0;
 
     [[nodiscard]]
     virtual auto verify(
         std::string_view raw,
         const domain::PasswordHash& hash
-    ) const noexcept -> std::expected<bool, PasswordHasherError> = 0;
+    ) const -> std::expected<bool, PasswordHasherError> = 0;
 
 protected:
     [[nodiscard]]

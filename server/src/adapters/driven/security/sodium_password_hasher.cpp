@@ -18,7 +18,7 @@ SodiumPasswordHasher::SodiumPasswordHasher()
     }
 }
 
-auto SodiumPasswordHasher::hash(std::string_view raw) const noexcept
+auto SodiumPasswordHasher::hash(std::string_view raw) const
     -> std::expected<domain::PasswordHash, ports::driven::PasswordHasherError>
 {
     if (raw.empty() || raw.size() > 128)
@@ -46,7 +46,8 @@ auto SodiumPasswordHasher::hash(std::string_view raw) const noexcept
 auto SodiumPasswordHasher::verify(
     std::string_view raw,
     const domain::PasswordHash& hash
-) const noexcept -> std::expected<bool, ports::driven::PasswordHasherError>
+) const
+    -> std::expected<bool, ports::driven::PasswordHasherError>
 {
     if (raw.empty())
     {
