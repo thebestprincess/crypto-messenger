@@ -1,3 +1,4 @@
+import os
 from conan import ConanFile
 from conan.tools.cmake import CMakeDeps, CMakeToolchain, cmake_layout
 
@@ -27,6 +28,7 @@ class MessengerRecipe(ConanFile):
         self.requires("spdlog/1.17.0")
         self.requires("openssl/3.6.5")
         self.requires("libsodium/1.0.22")
+        self.requires("magic_enum/0.10.0")
 
         if self.options.with_server:
             self.requires("libpqxx/8.0.2")
@@ -46,4 +48,10 @@ class MessengerRecipe(ConanFile):
 
         tc = CMakeToolchain(self)
         tc.user_presets_path = "ConanPresets.json" # create a file instead of overwriting
+
+        protobuf_dir = self.dependencies["protobuf"].package_folder
+        ext = ""
+        protoc_path = os.path.join(protobuf_dir, "bin", f"protoc{ext}").replace("\\", "/")
+        tc.variables["PROTOC_PROGRAM"] = protoc_path
+
         tc.generate()

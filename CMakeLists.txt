@@ -7,7 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(BUILD_SERVER "Build server application" ON)
-option(BUILD_CLIENT "Build client application" OFF)
+option(BUILD_CLIENT "Build client application" ON)
 option(BUILD_TESTS  "Build unit/integration tests" ON)
 option(ENABLE_SANITIZERS "Enable ASan and UBSan" OFF)
 
@@ -62,6 +62,6 @@ if(BUILD_SERVER)
     add_subdirectory(server)
 endif()
 
-# if(BUILD_CLIENT)
-#     add_subdirectory(client)
-# endif()
+if(BUILD_CLIENT)
+    add_subdirectory(client)
+endif()

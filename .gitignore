@@ -1,5 +1,7 @@
 build
 .cache
+logs
+.env
 
 # Zed
 .zed
