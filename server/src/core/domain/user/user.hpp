@@ -19,7 +19,10 @@ enum class UserError : std::uint8_t
 {
     InvalidTransition,
     PermissionDenied,
+    InvalidRestore,
+    InvalidStatus,
 };
+
 
 class User final
 {
@@ -31,6 +34,9 @@ public:
         Blocked,
         Deleted,
     };
+
+    [[nodiscard]] static auto status_from_string(std::string_view status)
+        -> std::optional<Status>;
 
 private:
     shd::UserId user_id_;
@@ -60,13 +66,21 @@ public:
         PasswordHash hash
     ) -> User;
 
+    [[nodiscard]]
+    static auto restore(
+        shd::UserId user_id,
+        Login login,
+        PasswordHash hash,
+        Status status
+    ) -> User;
+
     [[nodiscard]] auto activate(Role actor_role) -> std::expected<bool, UserError>;
     [[nodiscard]] auto block(Role actor_role) -> std::expected<bool, UserError>;
     [[nodiscard]] auto mark_deleted(Role actor_role) -> std::expected<bool, UserError>;
 
     [[nodiscard]] auto id() const noexcept -> shd::UserId;
-    [[nodiscard]] auto login() const noexcept -> Login;
-    [[nodiscard]] auto password_hash() const noexcept -> PasswordHash;
+    [[nodiscard]] auto login() const noexcept -> const Login&;
+    [[nodiscard]] auto password_hash() const noexcept -> const PasswordHash&;
     [[nodiscard]] auto status() const noexcept -> Status;
     [[nodiscard]] auto is_active() const noexcept -> bool;
 

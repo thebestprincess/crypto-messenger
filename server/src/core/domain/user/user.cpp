@@ -1,11 +1,20 @@
 #include "user.hpp"
+#include "core/domain/user/login.hpp"
 #include "shared/ids.hpp"
+
+#include <magic_enum/magic_enum.hpp>
 
 #include <expected>
 #include <utility>
 
 namespace server::domain
 {
+auto User::status_from_string(std::string_view status)
+    -> std::optional<Status>
+{
+    return magic_enum::enum_cast<Status>(status, magic_enum::case_insensitive);;
+}
+
 User::User(
     shd::UserId user_id,
     Login login,
@@ -29,6 +38,16 @@ auto User::create(
     return User(user_id, std::move(login), std::move(hash), Status::Created);
 }
 
+auto User::restore(
+    shd::UserId user_id,
+    Login login,
+    PasswordHash hash,
+    Status status
+)
+    -> User
+{
+    return User(user_id, std::move(login), std::move(hash), status);
+}
 
 auto User::transition_to(
     Status next,
@@ -94,6 +113,36 @@ auto operator==(
 ) noexcept -> bool
 {
     return lhs.user_id_ == rhs.user_id_;
+}
+
+auto User::id() const noexcept
+    -> shd::UserId
+{
+    return user_id_;
+}
+
+auto User::login() const noexcept
+    -> const Login&
+{
+    return login_;
+}
+
+auto User::password_hash() const noexcept
+    -> const PasswordHash&
+{
+    return hash_;
+}
+
+auto User::status() const noexcept
+    -> Status
+{
+    return status_;
+}
+
+auto User::is_active() const noexcept
+    -> bool
+{
+    return status_ == Status::Active;
 }
 
 } // namespace server::domain
