@@ -22,36 +22,36 @@ auto LoginUserUseCase::execute(
 ) noexcept
     -> std::expected<ports::driving::LoginResult, domain::AuthError>
 {
-    const auto expected_login { domain::Login::create(cmd.login) };
-    if (!expected_login)
+    const auto login_res { domain::Login::create(cmd.login) };
+    if (!login_res)
     {
         return std::unexpected(domain::AuthError::InvalidLoginFormat);
     }
 
-    const auto expected_user { user_repo_.find_by_login(*expected_login) };
-    if (!expected_user)
+    const auto find_res { user_repo_.find_by_login(*login_res) };
+    if (!find_res)
     {
         return std::unexpected(domain::AuthError::InternalError);
     }
-    const domain::User& user = expected_user->value();
+    const domain::User& user { find_res->value() };
 
     if (user.status() == domain::User::Status::Blocked)
     {
         return std::unexpected(domain::AuthError::BlockedUser);
     }
 
-    const auto expected_success { hasher_.verify(cmd.password, user.password_hash()) };
-    if (!expected_success)
+    const auto verified_res { hasher_.verify(cmd.password, user.password_hash()) };
+    if (!verified_res)
     {
         return std::unexpected(domain::AuthError::InternalError);
     }
-    const bool success { *expected_success };
+    const bool success { *verified_res };
     if (!success)
     {
         return std::unexpected(domain::AuthError::InvalidLoginOrPassword);
     }
 
-    logger_.info("User has logged in with id={}", user.id());
+    logger_.info("User has logged in with id={}", *user.id());
     return ports::driving::LoginResult{ "1234" };
 }
 

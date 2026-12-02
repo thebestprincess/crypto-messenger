@@ -31,11 +31,8 @@ private:
 public:
     ~InMemoryUserRepository() = default;
 
-    auto next_id() const noexcept
-        -> std::expected<shd::UserId, domain::RepoError> override;
-
     auto save(const domain::User& user)
-        -> std::expected<bool, domain::RepoError> override;
+        -> std::expected<shd::UserId, domain::RepoError> override;
 
     auto find_by_id(shd::UserId id) const
         -> std::expected<std::optional<domain::User>, domain::RepoError> override;

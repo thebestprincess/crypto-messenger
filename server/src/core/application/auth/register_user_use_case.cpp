@@ -22,47 +22,41 @@ auto RegisterUserUseCase::execute(
 ) noexcept
     -> std::expected<ports::driving::RegisterResult, domain::AuthError>
 {
-    const auto expected_login { domain::Login::create(cmd.login) };
-    if (!expected_login)
+    const auto login_res { domain::Login::create(cmd.login) };
+    if (!login_res)
     {
         return std::unexpected(domain::AuthError::InvalidLoginFormat);
     }
 
-    const auto expected_existing { user_repo_.find_by_login(*expected_login) };
-    if (!expected_existing)
+    const auto find_res { user_repo_.find_by_login(*login_res) };
+    if (!find_res)
     {
         return std::unexpected(domain::AuthError::InternalError);
     }
-    if (*expected_existing)
+    if (*find_res)
     {
         return std::unexpected(domain::AuthError::LoginAlreadyTaken);
     }
 
-    const auto expected_hash { hasher_.hash(cmd.password) };
-    if (!expected_hash)
+    const auto hash_res { hasher_.hash(cmd.password) };
+    if (!hash_res)
     {
         return std::unexpected(domain::AuthError::InvalidPasswordFormat);
     }
 
-    const auto expected_user_id { user_repo_.next_id() };
-    if (!expected_user_id)
-    {
-        return std::unexpected(domain::AuthError::UnableToGenerateUserId);
-    }
-    const auto user_id = *expected_user_id;
-    auto user { domain::User::create(user_id, *expected_login, *expected_hash) };
-
-    const auto expected_save_result { user_repo_.save(user) };
-    if (!expected_save_result)
-    {
-        return std::unexpected(domain::AuthError::InternalError);
-    }
+    auto user { domain::User::create(*login_res, *hash_res) };
 
     const auto result { user.activate(domain::Role::User) };
     (void)result;
 
-    logger_.info("Registered new user with id={}", user_id);
-    return ports::driving::RegisterResult{ user_id };
+    const auto saved_user_id_res { user_repo_.save(user) };
+    if (!saved_user_id_res)
+    {
+        return std::unexpected(domain::AuthError::InternalError);
+    }
+
+    logger_.info("Registered new user with id={}", *saved_user_id_res);
+    return ports::driving::RegisterResult{ *saved_user_id_res };
 }
 
 } // namespace server::app

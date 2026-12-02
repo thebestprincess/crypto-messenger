@@ -15,8 +15,25 @@ auto User::status_from_string(std::string_view status)
     return magic_enum::enum_cast<Status>(status, magic_enum::case_insensitive);;
 }
 
+auto User::status_to_sv(Status status)
+    -> std::string_view
+{
+    switch (status)
+    {
+        case Status::Created:
+            return "created";
+        case Status::Active:
+            return "active";
+        case Status::Blocked:
+            return "blocked";
+        case Status::Deleted:
+            return "deleted";
+    }
+    std::unreachable();
+}
+
 User::User(
-    shd::UserId user_id,
+    std::optional<shd::UserId> user_id,
     Login login,
     PasswordHash hash,
     Status status
@@ -29,13 +46,12 @@ User::User(
 
 [[nodiscard]]
 auto User::create(
-    shd::UserId user_id,
     Login login,
     PasswordHash hash
 )
     -> User
 {
-    return User(user_id, std::move(login), std::move(hash), Status::Created);
+    return User(std::nullopt, std::move(login), std::move(hash), Status::Created);
 }
 
 auto User::restore(
@@ -116,7 +132,7 @@ auto operator==(
 }
 
 auto User::id() const noexcept
-    -> shd::UserId
+    -> std::optional<shd::UserId>
 {
     return user_id_;
 }

@@ -6,6 +6,7 @@
 #include "shared/ids.hpp"
 
 #include <expected>
+#include <optional>
 
 namespace server::domain
 {
@@ -38,14 +39,16 @@ public:
     [[nodiscard]] static auto status_from_string(std::string_view status)
         -> std::optional<Status>;
 
+    [[nodiscard]] static auto status_to_sv(Status status)
+        -> std::string_view;
 private:
-    shd::UserId user_id_;
+    std::optional<shd::UserId> user_id_;
     Login login_;
     PasswordHash hash_;
     Status status_;
 
     User(
-        shd::UserId user_id,
+        std::optional<shd::UserId> user_id,
         Login login,
         PasswordHash hash,
         Status status
@@ -61,7 +64,6 @@ private:
 public:
     [[nodiscard]]
     static auto create(
-        shd::UserId user_id,
         Login login,
         PasswordHash hash
     ) -> User;
@@ -78,7 +80,7 @@ public:
     [[nodiscard]] auto block(Role actor_role) -> std::expected<bool, UserError>;
     [[nodiscard]] auto mark_deleted(Role actor_role) -> std::expected<bool, UserError>;
 
-    [[nodiscard]] auto id() const noexcept -> shd::UserId;
+    [[nodiscard]] auto id() const noexcept -> std::optional<shd::UserId>;
     [[nodiscard]] auto login() const noexcept -> const Login&;
     [[nodiscard]] auto password_hash() const noexcept -> const PasswordHash&;
     [[nodiscard]] auto status() const noexcept -> Status;

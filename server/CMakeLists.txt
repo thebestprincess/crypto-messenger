@@ -1,0 +1,107 @@
+find_package(magic_enum CONFIG REQUIRED)
+
+# Domain
+add_library(server_domain STATIC
+  src/core/domain/user/user.cpp
+  src/core/domain/user/login.cpp
+  src/core/domain/user/password_hash.cpp
+  # src/core/domain/friendship/friendship.cpp
+  # src/core/domain/friendship/friendship_manager.cpp
+  # src/core/domain/secret_chat/secret_chat.cpp
+)
+target_include_directories(server_domain PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(server_domain
+  PUBLIC
+    messenger::shared
+    magic_enum::magic_enum
+  PRIVATE
+    messenger::warnings
+    messenger::sanitizers
+)
+
+# Ports
+add_library(server_ports INTERFACE)
+target_include_directories(server_ports
+  INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_link_libraries(server_ports INTERFACE server_domain)
+
+# Application
+add_library(server_application STATIC
+  src/core/application/auth/register_user_use_case.cpp
+  src/core/application/auth/login_user_use_case.cpp
+  # src/core/application/friendship/send_friendship_request_use_case.cpp
+  # src/core/application/secret_chat/create_secret_chat_use_case.cpp
+  # src/core/application/secret_chat/connect_to_chat_use_case.cpp
+  # src/core/application/messaging/send_message_use_case.cpp
+  # src/core/application/messaging/receive_messages_use_case.cpp
+  # ... other .cpp
+)
+target_link_libraries(server_application
+  PUBLIC
+    server_domain
+    server_ports
+  PRIVATE
+    messenger::warnings
+    messenger::sanitizers
+)
+
+# Adapters: gRPC, proto, Postgres, RabbitMQ, Redis, spdlog
+find_package(Protobuf CONFIG REQUIRED)
+find_package(gRPC CONFIG REQUIRED)
+find_package(spdlog CONFIG REQUIRED)
+find_package(OpenSSL CONFIG REQUIRED)
+find_package(libpqxx CONFIG REQUIRED)
+find_package(redis++ CONFIG REQUIRED)
+find_package(rabbitmq-c CONFIG REQUIRED)
+find_package(libsodium CONFIG REQUIRED)
+
+add_library(server_adapters
+  STATIC
+    # src/adapters/driving/grpc/grpc_server.cpp
+    src/adapters/driving/grpc/error_mapper.cpp
+    src/adapters/driving/grpc/auth_grpc_handler.cpp
+    src/adapters/driven/spdlog/spdlog_logger.cpp
+    src/adapters/driven/mocks/in_memory_user_repo.cpp
+    src/adapters/driven/security/sodium_password_hasher.cpp
+    # src/adapters/driven/postgres/pg_user_repository.cpp
+    src/adapters/driven/postgres/pg_connection_pool.cpp
+    # src/adapters/driven/rabbitmq/rmq_message_broker.cpp
+    # src/adapters/driven/redis/redis_rate_limiter.cpp
+    # ... other .cpp
+)
+target_link_libraries(server_adapters
+  PUBLIC
+    server_application
+    messenger::proto
+    gRPC::grpc++
+    libpqxx::pqxx
+    # redis++::redis++
+    # rabbitmq::rabbitmq
+    spdlog::spdlog
+    OpenSSL::SSL
+    OpenSSL::Crypto
+    libsodium::libsodium
+  PRIVATE
+    messenger::warnings
+    messenger::sanitizers
+)
+
+# Composition Root
+add_executable(server_app
+  # src/app/config.cpp
+  # src/app/application_container.cpp
+  src/app/main.cpp
+)
+set_target_properties(server_app PROPERTIES OUTPUT_NAME "server")
+target_link_libraries(server_app
+  PRIVATE
+    server_adapters
+    messenger::warnings
+    messenger::sanitizers
+)
+
+if(BUILD_TESTS)
+    add_subdirectory(tests)
+endif()
