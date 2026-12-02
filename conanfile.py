@@ -29,6 +29,8 @@ class MessengerRecipe(ConanFile):
         self.requires("openssl/3.6.5")
         self.requires("libsodium/1.0.22")
         self.requires("magic_enum/0.10.0")
+        self.requires("jwt-cpp/0.7.2")
+        self.requires("nlohmann_json/3.12.0")
 
         if self.options.with_server:
             self.requires("libpqxx/8.0.2")

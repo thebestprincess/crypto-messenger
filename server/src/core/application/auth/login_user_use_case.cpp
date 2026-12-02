@@ -10,11 +10,13 @@ namespace server::app
 LoginUserUseCase::LoginUserUseCase(
     ports::driven::IUserRepository& user_repo,
     ports::driven::IPasswordHasher& hasher,
-    ports::driven::ILogger& logger
+    ports::driven::ILogger& logger,
+    ports::driven::ISessionTokenService& token_generator
 )
     : user_repo_(user_repo)
     , hasher_(hasher)
     , logger_(logger)
+    , token_gen_(token_generator)
 {}
 
 auto LoginUserUseCase::execute(
@@ -51,8 +53,14 @@ auto LoginUserUseCase::execute(
         return std::unexpected(domain::AuthError::InvalidLoginOrPassword);
     }
 
-    logger_.info("User has logged in with id={}", *user.id());
-    return ports::driving::LoginResult{ "1234" };
+    const auto token_res { token_gen_.issue_token(user.id().value()) };
+    if (!token_res)
+    {
+        return std::unexpected(token_res.error());
+    }
+
+    logger_.info("User has logged in with id={} and obtain token.", *user.id());
+    return ports::driving::LoginResult{ *token_res };
 }
 
 } // namespace server::app

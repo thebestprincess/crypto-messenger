@@ -56,6 +56,8 @@ find_package(libpqxx CONFIG REQUIRED)
 find_package(redis++ CONFIG REQUIRED)
 find_package(rabbitmq-c CONFIG REQUIRED)
 find_package(libsodium CONFIG REQUIRED)
+find_package(jwt-cpp CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(server_adapters
   STATIC
@@ -65,7 +67,7 @@ add_library(server_adapters
     src/adapters/driven/spdlog/spdlog_logger.cpp
     src/adapters/driven/mocks/in_memory_user_repo.cpp
     src/adapters/driven/security/sodium_password_hasher.cpp
-    # src/adapters/driven/postgres/pg_user_repository.cpp
+    src/adapters/driven/postgres/pg_user_repository.cpp
     src/adapters/driven/postgres/pg_connection_pool.cpp
     # src/adapters/driven/rabbitmq/rmq_message_broker.cpp
     # src/adapters/driven/redis/redis_rate_limiter.cpp
@@ -83,6 +85,8 @@ target_link_libraries(server_adapters
     OpenSSL::SSL
     OpenSSL::Crypto
     libsodium::libsodium
+    jwt-cpp::jwt-cpp
+    nlohmann_json::nlohmann_json
   PRIVATE
     messenger::warnings
     messenger::sanitizers
