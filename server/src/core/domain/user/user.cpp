@@ -12,7 +12,7 @@ namespace server::domain
 auto User::status_from_string(std::string_view status)
     -> std::optional<Status>
 {
-    return magic_enum::enum_cast<Status>(status, magic_enum::case_insensitive);;
+    return magic_enum::enum_cast<Status>(status, magic_enum::case_insensitive);
 }
 
 auto User::status_to_sv(Status status)

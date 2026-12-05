@@ -35,17 +35,18 @@ auto PgUserRepository::save(const domain::User& user)
         {
             const auto res {
                 tx.exec(
-                R"(
-                    INSERT INTO users (login, password_hash, status)
-                    VALUES ($1, $2, $3)
-                    RETURNING id
-                )",
-                pqxx::params {
-                    user.login().login(),
-                    user.password_hash().hash_sv(),
-                    domain::User::status_to_sv(user.status())
-                }
-            ).one_row()};
+                    R"(
+                        INSERT INTO users (login, password_hash, status)
+                        VALUES ($1, $2, $3)
+                        RETURNING id
+                    )",
+                    pqxx::params {
+                        user.login().login(),
+                        user.password_hash().hash_sv(),
+                        domain::User::status_to_sv(user.status())
+                    }
+                ).one_row()
+            };
 
             const auto new_id_res { shd::UserId::create(res[0].as<std::uint64_t>()) };
             if (!new_id_res)
@@ -62,25 +63,27 @@ auto PgUserRepository::save(const domain::User& user)
         {
             const auto res {
                 tx.exec(
-                R"(
-                    UPDATE users
-                    SET login = $1, password_hash = $2, status = $3
-                    WHERE id = $4
-                    RETURNING id
-                )",
-                pqxx::params {
-                    user.login().login(),
-                    user.password_hash().hash_sv(),
-                    domain::User::status_to_sv(user.status()),
-                    user.id().value()
-                }
-            ).one_row()};
+                    R"(
+                        UPDATE users
+                        SET login = $1, password_hash = $2, status = $3
+                        WHERE id = $4
+                        RETURNING id
+                    )",
+                    pqxx::params {
+                        user.login().login(),
+                        user.password_hash().hash_sv(),
+                        domain::User::status_to_sv(user.status()),
+                        user.id().value()
+                    }
+                ).one_row()
+            };
 
             const auto updated_id_res { shd::UserId::create(res[0].as<std::uint64_t>()) };
             if (!updated_id_res)
             {
                 return std::unexpected(domain::RepoError::CorruptedData);
             }
+
             tx.commit();
 
             logger_.info("Postgres: update user (user_id={}) in users", updated_id_res->value());
@@ -110,6 +113,7 @@ auto PgUserRepository::find_by_id(shd::UserId id) const
         {
             return std::unexpected(domain::RepoError::ConnectionPoolFailure);
         }
+
         pqxx::read_transaction tx(*(*cx_res));
 
         const auto row {
@@ -157,6 +161,7 @@ auto PgUserRepository::find_by_login(const domain::Login& login) const
         {
             return std::unexpected(domain::RepoError::ConnectionPoolFailure);
         }
+
         pqxx::read_transaction tx(*(*cx_res));
 
         const auto row {

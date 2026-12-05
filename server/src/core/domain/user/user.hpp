@@ -24,7 +24,6 @@ enum class UserError : std::uint8_t
     InvalidStatus,
 };
 
-
 class User final
 {
 public:
@@ -41,6 +40,7 @@ public:
 
     [[nodiscard]] static auto status_to_sv(Status status)
         -> std::string_view;
+
 private:
     std::optional<shd::UserId> user_id_;
     Login login_;
