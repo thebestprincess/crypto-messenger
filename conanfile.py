@@ -18,6 +18,7 @@ class MessengerRecipe(ConanFile):
         "with_client": True,
         "with_tests": True,
         "spdlog/*:header_only": False,  # speeds up recompilation
+        "libpq/*:shared": True,
     }
 
     def layout(self):

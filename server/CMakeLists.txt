@@ -5,8 +5,7 @@ add_library(server_domain STATIC
   src/core/domain/user/user.cpp
   src/core/domain/user/login.cpp
   src/core/domain/user/password_hash.cpp
-  # src/core/domain/friendship/friendship.cpp
-  # src/core/domain/friendship/friendship_manager.cpp
+  src/core/domain/friendship/friendship.cpp
   # src/core/domain/secret_chat/secret_chat.cpp
 )
 target_include_directories(server_domain PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -31,7 +30,13 @@ target_link_libraries(server_ports INTERFACE server_domain)
 add_library(server_application STATIC
   src/core/application/auth/register_user_use_case.cpp
   src/core/application/auth/login_user_use_case.cpp
-  # src/core/application/friendship/send_friendship_request_use_case.cpp
+  src/core/application/friendship/accept_request_use_case.cpp
+  src/core/application/friendship/decline_request_use_case.cpp
+  src/core/application/friendship/get_friends_use_case.cpp
+  src/core/application/friendship/get_pending_requests_use_case.cpp
+  src/core/application/friendship/remove_friend_use_case.cpp
+  src/core/application/friendship/send_request_use_case.cpp
+  src/core/application/friendship/unblock_friend_use_case.cpp
   # src/core/application/secret_chat/create_secret_chat_use_case.cpp
   # src/core/application/secret_chat/connect_to_chat_use_case.cpp
   # src/core/application/messaging/send_message_use_case.cpp
@@ -62,13 +67,16 @@ find_package(nlohmann_json CONFIG REQUIRED)
 add_library(server_adapters
   STATIC
     # src/adapters/driving/grpc/grpc_server.cpp
-    src/adapters/driving/grpc/error_mapper.cpp
     src/adapters/driving/grpc/auth_grpc_handler.cpp
+    src/adapters/driving/grpc/error_mapper.cpp
+    src/adapters/driving/grpc/friendship_grpc_handler.cpp
     src/adapters/driven/spdlog/spdlog_logger.cpp
-    src/adapters/driven/mocks/in_memory_user_repo.cpp
+    # src/adapters/driven/mocks/in_memory_user_repo.cpp
     src/adapters/driven/security/sodium_password_hasher.cpp
+    src/adapters/driven/security/jwt_token_service.cpp
     src/adapters/driven/postgres/pg_user_repository.cpp
     src/adapters/driven/postgres/pg_connection_pool.cpp
+    src/adapters/driven/postgres/pg_friendship_repository.cpp
     # src/adapters/driven/rabbitmq/rmq_message_broker.cpp
     # src/adapters/driven/redis/redis_rate_limiter.cpp
     # ... other .cpp

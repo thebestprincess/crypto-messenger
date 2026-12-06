@@ -1,0 +1,59 @@
+syntax = "proto3";
+package messenger.friendship;
+
+service FriendshipService
+{
+    rpc SendRequest (SendRequestMsg) returns (SendRequestResp);
+    rpc AcceptRequest (RequestIdMsg) returns (EmptyResp);
+    rpc DeclineRequest (RequestIdMsg) returns (EmptyResp);
+    rpc RemoveFriend (TargetUserMsg) returns (EmptyResp);
+    rpc UnblockFriend (TargetUserMsg) returns (EmptyResp);
+    rpc GetFriends (EmptyMsg) returns (FriendListResp);
+    rpc GetPendingRequests (EmptyMsg) returns (PendingListResp);
+}
+
+message EmptyMsg {}
+message EmptyResp {}
+
+message SendRequestMsg
+{
+    uint64 target_user_id = 1;
+}
+
+message SendRequestResp
+{
+    uint64 friendship_id = 1;
+}
+
+message RequestIdMsg
+{
+    uint64 friendship_id = 1;
+}
+
+message TargetUserMsg
+{
+    uint64 target_user_id = 1;
+}
+
+message FriendInfo
+{
+    uint64 user_id = 1;
+    string login = 2;
+}
+
+message FriendListResp
+{
+    repeated FriendInfo friends = 1;
+}
+
+message PendingRequestInfo
+{
+    uint64 friendship_id = 1;
+    uint64 sender_id = 2;
+    string sender_login = 3;
+}
+
+message PendingListResp
+{
+    repeated PendingRequestInfo requests = 1;
+}

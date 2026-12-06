@@ -76,7 +76,7 @@ auto User::transition_to(
     {
         return std::unexpected(UserError::PermissionDenied);
     }
-    if (status_ == Status::Deleted || status_ == next)
+    if (status_ == Status::Deleted)
     {
         return std::unexpected(UserError::InvalidTransition);
     }
@@ -86,9 +86,12 @@ auto User::transition_to(
         switch (status_)
         {
             case Status::Created:
-                return next == Status::Active || next == Status::Deleted;
+                return next == Status::Active
+                    || next == Status::Deleted;
             case Status::Active:
-                return next == Status::Blocked || next == Status::Deleted;
+                return next == Status::Blocked
+                    || next == Status::Active
+                    || next == Status::Deleted;
             case Status::Blocked:
                 return next == Status::Deleted;
             case Status::Deleted:

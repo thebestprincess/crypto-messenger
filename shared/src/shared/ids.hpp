@@ -55,14 +55,18 @@ public:
     constexpr auto operator<=>(const IdType&) const noexcept = default;
 };
 
+namespace detail
+{
 struct UserIdTag final {};
-using UserId = IdType<std::uint64_t, UserIdTag>;
-
 struct ChatIdTag final {};
-using ChatId = IdType<std::uint64_t, ChatIdTag>;
-
 struct MessageIdTag final {};
-using MessageId = IdType<std::uint64_t, MessageIdTag>;
+struct FriendshipIdTag final {};
+} // namespace shd::detail
+
+using UserId = IdType<std::uint64_t, detail::UserIdTag>;
+using ChatId = IdType<std::uint64_t, detail::ChatIdTag>;
+using MessageId = IdType<std::uint64_t, detail::MessageIdTag>;
+using FriendshipId = IdType<std::uint64_t, detail::FriendshipIdTag>;
 
 } // namespace shd
 

@@ -3,6 +3,7 @@
 #include "core/domain/shared/errors.hpp"
 #include "core/domain/user/password_hash.hpp"
 #include "shared/ids.hpp"
+#include "pqxx_traits.hpp"
 
 #include <exception>
 #include <expected>
@@ -41,9 +42,9 @@ auto PgUserRepository::save(const domain::User& user)
                         RETURNING id
                     )",
                     pqxx::params {
-                        user.login().login(),
-                        user.password_hash().hash_sv(),
-                        domain::User::status_to_sv(user.status())
+                        user.login(),
+                        user.password_hash(),
+                        user.status()
                     }
                 ).one_row()
             };
@@ -70,10 +71,10 @@ auto PgUserRepository::save(const domain::User& user)
                         RETURNING id
                     )",
                     pqxx::params {
-                        user.login().login(),
-                        user.password_hash().hash_sv(),
-                        domain::User::status_to_sv(user.status()),
-                        user.id().value()
+                        user.login(),
+                        user.password_hash(),
+                        user.status(),
+                        user.id()
                     }
                 ).one_row()
             };
@@ -123,7 +124,7 @@ auto PgUserRepository::find_by_id(shd::UserId id) const
                     FROM users
                     WHERE id = $1
                 )",
-                pqxx::params{ id.value() }
+                pqxx::params{ id }
             ).opt_row()
         };
         if (!row)
@@ -171,7 +172,7 @@ auto PgUserRepository::find_by_login(const domain::Login& login) const
                     FROM users
                     WHERE login = $1
                 )",
-                pqxx::params{ login.login() }
+                pqxx::params{ login }
             ).opt_row()
         };
         if (!row)
@@ -218,7 +219,7 @@ auto PgUserRepository::remove(shd::UserId id)
                     DELETE FROM users
                     WHERE id = $1
                 )",
-                pqxx::params { id.value() }
+                pqxx::params { id }
             )
         };
         if (res.affected_rows() > 1)

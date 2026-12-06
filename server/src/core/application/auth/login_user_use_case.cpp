@@ -33,6 +33,7 @@ auto LoginUserUseCase::execute(
     auto find_res { user_repo_.find_by_login(*login_res) };
     if (!find_res)
     {
+        logger_.error("Find by login returned unexpected");
         return std::unexpected(domain::AuthError::InternalError);
     }
 
@@ -51,6 +52,7 @@ auto LoginUserUseCase::execute(
     const auto verified_res { hasher_.verify(cmd.password, user.password_hash()) };
     if (!verified_res)
     {
+        logger_.error("Veify returned unexpected");
         return std::unexpected(domain::AuthError::InternalError);
     }
     const bool success { *verified_res };
@@ -62,16 +64,19 @@ auto LoginUserUseCase::execute(
     const auto result { user.activate(domain::Role::User) };
     if (!result.has_value())
     {
+        logger_.error("Activate returned unexpected");
         return std::unexpected(domain::AuthError::UnableToActivateUser);
     }
     if (!user_repo_.save(user))
     {
+        logger_.error("Save returned unexpected");
         return std::unexpected(domain::AuthError::InternalError);
     }
 
     const auto token_res { token_gen_.issue_token(user.id().value()) };
     if (!token_res)
     {
+        logger_.error("issue_token returned unexpected");
         return std::unexpected(token_res.error());
     }
 
