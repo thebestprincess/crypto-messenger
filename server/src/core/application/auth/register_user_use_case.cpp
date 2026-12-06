@@ -19,7 +19,7 @@ RegisterUserUseCase::RegisterUserUseCase(
 
 auto RegisterUserUseCase::execute(
     const ports::driving::RegisterCommand& cmd
-) noexcept
+)
     -> std::expected<ports::driving::RegisterResult, domain::AuthError>
 {
     const auto login_res { domain::Login::create(cmd.login) };
@@ -45,9 +45,6 @@ auto RegisterUserUseCase::execute(
     }
 
     auto user { domain::User::create(*login_res, *hash_res) };
-
-    const auto result { user.activate(domain::Role::User) };
-    (void)result;
 
     const auto saved_user_id_res { user_repo_.save(user) };
     if (!saved_user_id_res)

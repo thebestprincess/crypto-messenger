@@ -21,7 +21,7 @@ LoginUserUseCase::LoginUserUseCase(
 
 auto LoginUserUseCase::execute(
     const ports::driving::LoginCommand& cmd
-) noexcept
+)
     -> std::expected<ports::driving::LoginResult, domain::AuthError>
 {
     const auto login_res { domain::Login::create(cmd.login) };
@@ -30,13 +30,19 @@ auto LoginUserUseCase::execute(
         return std::unexpected(domain::AuthError::InvalidLoginFormat);
     }
 
-    const auto find_res { user_repo_.find_by_login(*login_res) };
+    auto find_res { user_repo_.find_by_login(*login_res) };
     if (!find_res)
     {
         return std::unexpected(domain::AuthError::InternalError);
     }
-    const domain::User& user { find_res->value() };
 
+    auto& user_opt { *find_res };
+    if (!user_opt)
+    {
+        return std::unexpected(domain::AuthError::UserDoesntExist);
+    }
+
+    domain::User& user { *user_opt };
     if (user.status() == domain::User::Status::Blocked)
     {
         return std::unexpected(domain::AuthError::BlockedUser);
@@ -53,13 +59,23 @@ auto LoginUserUseCase::execute(
         return std::unexpected(domain::AuthError::InvalidLoginOrPassword);
     }
 
+    const auto result { user.activate(domain::Role::User) };
+    if (!result.has_value())
+    {
+        return std::unexpected(domain::AuthError::UnableToActivateUser);
+    }
+    if (!user_repo_.save(user))
+    {
+        return std::unexpected(domain::AuthError::InternalError);
+    }
+
     const auto token_res { token_gen_.issue_token(user.id().value()) };
     if (!token_res)
     {
         return std::unexpected(token_res.error());
     }
 
-    logger_.info("User has logged in with id={} and obtain token.", *user.id());
+    logger_.info("User has logged in with id={} and obtained a token.", *user.id());
     return ports::driving::LoginResult{ *token_res };
 }
 

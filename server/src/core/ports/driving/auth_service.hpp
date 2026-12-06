@@ -25,7 +25,7 @@ class IRegisterUser
 {
 public:
     virtual ~IRegisterUser() = default;
-    virtual auto execute(const RegisterCommand& cmd) noexcept
+    virtual auto execute(const RegisterCommand& cmd)
         -> std::expected<RegisterResult, domain::AuthError> = 0;
 };
 
@@ -44,7 +44,7 @@ class ILoginUser
 {
 public:
     virtual ~ILoginUser() = default;
-    virtual auto execute(const LoginCommand& cmd) noexcept
+    virtual auto execute(const LoginCommand& cmd)
         -> std::expected<LoginResult, domain::AuthError> = 0;
 };
 

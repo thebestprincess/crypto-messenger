@@ -20,7 +20,7 @@ public:
         ports::driven::ILogger& logger
     );
 
-    auto execute(const ports::driving::RegisterCommand& cmd) noexcept
+    auto execute(const ports::driving::RegisterCommand& cmd)
         -> std::expected<ports::driving::RegisterResult, domain::AuthError> override;
 
 private:

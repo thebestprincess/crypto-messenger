@@ -22,7 +22,7 @@ public:
         ports::driven::ISessionTokenService& token_generator
     );
 
-    auto execute(const ports::driving::LoginCommand& cmd) noexcept
+    auto execute(const ports::driving::LoginCommand& cmd)
         -> std::expected<ports::driving::LoginResult, domain::AuthError> override;
 
 private:
