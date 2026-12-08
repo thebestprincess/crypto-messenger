@@ -15,7 +15,7 @@ AuthGrpcHandler::AuthGrpcHandler(
 {}
 
 auto AuthGrpcHandler::Register(
-    grpc::ServerContext* context,
+    grpc::ServerContext* /* ctx */,
     const messenger::auth::RegisterRequest* request,
     messenger::auth::RegisterResponse* response
 )
@@ -34,7 +34,7 @@ auto AuthGrpcHandler::Register(
 }
 
 auto AuthGrpcHandler::Login(
-    grpc::ServerContext* context,
+    grpc::ServerContext* /* ctx */,
     const messenger::auth::LoginRequest* request,
     messenger::auth::LoginResponse* response
 )

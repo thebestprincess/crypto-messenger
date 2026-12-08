@@ -2,6 +2,7 @@
 #include "adapters/driving/grpc/error_mapper.hpp"
 #include "adapters/driving/grpc/grpc_auth.hpp"
 #include "core/ports/driving/friendship_service.hpp"
+#include "friendship.pb.h"
 #include "shared/ids.hpp"
 
 #include <grpcpp/support/status.h>
@@ -31,10 +32,10 @@ FriendshipGrpcHandler::FriendshipGrpcHandler(
     , get_pending_reqs_uc_(get_pending_requests_uc)
 {}
 
-auto FriendshipGrpcHandler::SendRequest(
+auto FriendshipGrpcHandler::Send(
     grpc::ServerContext* ctx,
-    const messenger::friendship::SendRequestMsg* req,
-    messenger::friendship::SendRequestResp* resp
+    const messenger::friendship::SendRequest* req,
+    messenger::friendship::SendResponse* resp
 )
     -> grpc::Status
 {
@@ -60,10 +61,10 @@ auto FriendshipGrpcHandler::SendRequest(
     return grpc::Status::OK;
 }
 
-auto FriendshipGrpcHandler::AcceptRequest(
+auto FriendshipGrpcHandler::Accept(
     grpc::ServerContext* ctx,
-    const messenger::friendship::RequestIdMsg* req,
-    messenger::friendship::EmptyResp* /* resp */
+    const messenger::friendship::AcceptRequest* req,
+    messenger::friendship::AcceptResponse* /* resp */
 )
     -> grpc::Status
 {
@@ -88,10 +89,10 @@ auto FriendshipGrpcHandler::AcceptRequest(
     return grpc::Status::OK;
 }
 
-auto FriendshipGrpcHandler::DeclineRequest(
+auto FriendshipGrpcHandler::Decline(
     grpc::ServerContext* ctx,
-    const messenger::friendship::RequestIdMsg* req,
-    messenger::friendship::EmptyResp* /* resp */
+    const messenger::friendship::DeclineRequest* req,
+    messenger::friendship::DeclineResponse* /* resp */
 )
     -> grpc::Status
 {
@@ -118,8 +119,8 @@ auto FriendshipGrpcHandler::DeclineRequest(
 
 auto FriendshipGrpcHandler::RemoveFriend(
     grpc::ServerContext* ctx,
-    const messenger::friendship::TargetUserMsg* req,
-    messenger::friendship::EmptyResp* /* resp */
+    const messenger::friendship::RemoveFriendRequest* req,
+    messenger::friendship::RemoveFriendResponse* /* resp */
 )
     -> grpc::Status
 {
@@ -146,8 +147,8 @@ auto FriendshipGrpcHandler::RemoveFriend(
 
 auto FriendshipGrpcHandler::UnblockFriend(
     grpc::ServerContext* ctx,
-    const messenger::friendship::TargetUserMsg* req,
-    messenger::friendship::EmptyResp* /* resp */
+    const messenger::friendship::UnblockFriendRequest* req,
+    messenger::friendship::UnblockFriendResponse* /* resp */
 )
     -> grpc::Status
 {
@@ -172,10 +173,10 @@ auto FriendshipGrpcHandler::UnblockFriend(
     return grpc::Status::OK;
 }
 
-auto FriendshipGrpcHandler::GetFriends(
+auto FriendshipGrpcHandler::GetFriendList(
     grpc::ServerContext* ctx,
-    const messenger::friendship::EmptyMsg* /* req */,
-    messenger::friendship::FriendListResp* resp
+    const messenger::friendship::GetFriendListRequest* /* req */,
+    messenger::friendship::GetFriendListResponse* resp
 )
     -> grpc::Status
 {
@@ -204,10 +205,10 @@ auto FriendshipGrpcHandler::GetFriends(
     return grpc::Status::OK;
 }
 
-auto FriendshipGrpcHandler::GetPendingRequests(
+auto FriendshipGrpcHandler::GetPendingList(
     grpc::ServerContext* ctx,
-    const messenger::friendship::EmptyMsg* /* req */,
-    messenger::friendship::PendingListResp* resp
+    const messenger::friendship::GetPendingListRequest* /* req */,
+    messenger::friendship::GetPendingListResponse* resp
 )
     -> grpc::Status
 {

@@ -3,37 +3,48 @@ package messenger.friendship;
 
 service FriendshipService
 {
-    rpc SendRequest (SendRequestMsg) returns (SendRequestResp);
-    rpc AcceptRequest (RequestIdMsg) returns (EmptyResp);
-    rpc DeclineRequest (RequestIdMsg) returns (EmptyResp);
-    rpc RemoveFriend (TargetUserMsg) returns (EmptyResp);
-    rpc UnblockFriend (TargetUserMsg) returns (EmptyResp);
-    rpc GetFriends (EmptyMsg) returns (FriendListResp);
-    rpc GetPendingRequests (EmptyMsg) returns (PendingListResp);
+    rpc Send (SendRequest) returns (SendResponse);
+    rpc Accept (AcceptRequest) returns (AcceptResponse);
+    rpc Decline (DeclineRequest) returns (DeclineResponse);
+    rpc RemoveFriend (RemoveFriendRequest) returns (RemoveFriendResponse);
+    rpc UnblockFriend (UnblockFriendRequest) returns (UnblockFriendResponse);
+    rpc GetFriendList (GetFriendListRequest) returns (GetFriendListResponse);
+    rpc GetPendingList (GetPendingListRequest) returns (GetPendingListResponse);
 }
 
-message EmptyMsg {}
-message EmptyResp {}
-
-message SendRequestMsg
+message SendRequest
 {
     uint64 target_user_id = 1;
 }
-
-message SendRequestResp
+message SendResponse
 {
     uint64 friendship_id = 1;
 }
 
-message RequestIdMsg
+message AcceptRequest
 {
     uint64 friendship_id = 1;
 }
+message AcceptResponse {}
 
-message TargetUserMsg
+message DeclineRequest
+{
+    uint64 friendship_id = 1;
+}
+message DeclineResponse {}
+
+message RemoveFriendRequest
 {
     uint64 target_user_id = 1;
 }
+message RemoveFriendResponse {}
+
+
+message UnblockFriendRequest
+{
+    uint64 target_user_id = 1;
+}
+message UnblockFriendResponse {}
 
 message FriendInfo
 {
@@ -41,7 +52,8 @@ message FriendInfo
     string login = 2;
 }
 
-message FriendListResp
+message GetFriendListRequest {}
+message GetFriendListResponse
 {
     repeated FriendInfo friends = 1;
 }
@@ -53,7 +65,8 @@ message PendingRequestInfo
     string sender_login = 3;
 }
 
-message PendingListResp
+message GetPendingListRequest {}
+message GetPendingListResponse
 {
     repeated PendingRequestInfo requests = 1;
 }

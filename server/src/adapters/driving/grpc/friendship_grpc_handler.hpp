@@ -25,46 +25,46 @@ public:
         ports::driving::IGetPendingRequests& get_pending_requests_uc
     );
 
-    auto SendRequest(
+    auto Send(
         grpc::ServerContext* context,
-        const messenger::friendship::SendRequestMsg* request,
-        messenger::friendship::SendRequestResp* response
+        const messenger::friendship::SendRequest* request,
+        messenger::friendship::SendResponse* response
     ) -> grpc::Status override;
 
-    auto AcceptRequest(
+    auto Accept(
         grpc::ServerContext* context,
-        const messenger::friendship::RequestIdMsg* request,
-        messenger::friendship::EmptyResp* response
+        const messenger::friendship::AcceptRequest* request,
+        messenger::friendship::AcceptResponse* response
     ) -> grpc::Status override;
 
-    auto DeclineRequest(
+    auto Decline(
         grpc::ServerContext* context,
-        const messenger::friendship::RequestIdMsg* request,
-        messenger::friendship::EmptyResp* response
+        const messenger::friendship::DeclineRequest* request,
+        messenger::friendship::DeclineResponse* response
     ) -> grpc::Status override;
 
     auto RemoveFriend(
         grpc::ServerContext* context,
-        const messenger::friendship::TargetUserMsg* request,
-        messenger::friendship::EmptyResp* response
+        const messenger::friendship::RemoveFriendRequest* request,
+        messenger::friendship::RemoveFriendResponse* response
     ) -> grpc::Status override;
 
     auto UnblockFriend(
         grpc::ServerContext* context,
-        const messenger::friendship::TargetUserMsg* request,
-        messenger::friendship::EmptyResp* response
+        const messenger::friendship::UnblockFriendRequest* request,
+        messenger::friendship::UnblockFriendResponse* response
     ) -> grpc::Status override;
 
-    auto GetFriends(
+    auto GetFriendList(
         grpc::ServerContext* context,
-        const messenger::friendship::EmptyMsg* request,
-        messenger::friendship::FriendListResp* response
+        const messenger::friendship::GetFriendListRequest* request,
+        messenger::friendship::GetFriendListResponse* response
     ) -> grpc::Status override;
 
-    auto GetPendingRequests(
+    auto GetPendingList(
         grpc::ServerContext* context,
-        const messenger::friendship::EmptyMsg* request,
-        messenger::friendship::PendingListResp* response
+        const messenger::friendship::GetPendingListRequest* request,
+        messenger::friendship::GetPendingListResponse* response
     ) -> grpc::Status override;
 
 private:
