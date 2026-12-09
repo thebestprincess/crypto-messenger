@@ -1,7 +1,6 @@
 #ifndef SHARED_ENCRYPTED_FRAGMENT_HPP
 #define SHARED_ENCRYPTED_FRAGMENT_HPP
 
-#include "chat_config.hpp"
 #include "ids.hpp"
 #include "iv.hpp"
 #include "timestamp.hpp"
@@ -88,7 +87,6 @@ public:
         UserId sender_id,
         ChatId chat_id,
         TimestampTz timestamp,
-        const ChatConfig& config,
         std::optional<InitializationVector> iv,
         std::uint32_t chunk_index,
         bool is_last_chunk,

@@ -1,13 +1,15 @@
 #ifndef SHARED_CHAT_CONFIG_HPP
 #define SHARED_CHAT_CONFIG_HPP
 
+#include <magic_enum/magic_enum.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstdint>
 #include <expected>
 #include <format>
+#include <optional>
 #include <span>
-#include <string>
 #include <string_view>
 #include <utility>
 
@@ -78,7 +80,7 @@ constexpr auto error_message(ConfigError err) noexcept
 }
 
 [[nodiscard]]
-constexpr auto get_iv_size(
+constexpr auto get_iv_size_bytes(
     Algorithm algo,
     Mode mode
 ) noexcept
@@ -95,10 +97,10 @@ constexpr auto get_iv_size(
         case Algorithm::Camellia192:
         case Algorithm::Camellia256:
         case Algorithm::RC5_64_20_32:
-            return 128UZ;
+            return 16UZ;
         case Algorithm::RC5_32_12_16:
         case Algorithm::RC5_32_20_16:
-            return 64UZ;
+            return 8UZ;
     }
 
     std::unreachable();
@@ -109,18 +111,15 @@ class ChatConfig final
     Algorithm algo_ { Algorithm::Camellia128 };
     Mode mode_ { Mode::CBC };
     Padding pad_ { Padding::PKCS7 };
-    std::size_t iv_size_ { 128UZ };
 
     explicit constexpr ChatConfig(
         Algorithm algo,
         Mode mode,
-        Padding pad,
-        std::size_t iv_size
+        Padding pad
     ) noexcept
         : algo_(algo)
         , mode_(mode)
         , pad_(pad)
-        , iv_size_(iv_size)
     {}
 
 public:
@@ -142,13 +141,12 @@ public:
         {
             return std::unexpected(ConfigError::ModeWithoutPadding);
         }
-        return ChatConfig(algo, mode, pad, get_iv_size(algo, mode));
+        return ChatConfig(algo, mode, pad);
     }
 
     [[nodiscard]] constexpr auto algorithm() const noexcept -> Algorithm { return algo_; }
     [[nodiscard]] constexpr auto mode() const noexcept -> Mode { return mode_; }
     [[nodiscard]] constexpr auto pad() const noexcept -> Padding { return pad_; }
-    [[nodiscard]] constexpr auto iv_size() const noexcept -> std::size_t { return iv_size_; }
 
     [[nodiscard]]
     friend constexpr bool operator==(
@@ -169,50 +167,71 @@ private:
 };
 
 [[nodiscard]]
-constexpr auto to_string(Mode mode) noexcept
+constexpr auto mode_to_sv(Mode mode) noexcept
     -> std::string_view
 {
     switch (mode)
     {
-        case Mode::ECB: return "ECB";
-        case Mode::CBC: return "CBC";
-        case Mode::PCBC: return "PCBC";
-        case Mode::OFB: return "OFB";
-        case Mode::CFB: return "CFB";
-        case Mode::CTR: return "CTR";
+        case Mode::ECB: return "ecb";
+        case Mode::CBC: return "cbc";
+        case Mode::PCBC: return "pcbc";
+        case Mode::OFB: return "ofb";
+        case Mode::CFB: return "cfb";
+        case Mode::CTR: return "ctr";
     }
-    return "Unknown";
+    std::unreachable();
 }
 
 [[nodiscard]]
-constexpr auto to_string(Padding pad) noexcept
+constexpr auto padding_to_sv(Padding pad) noexcept
     -> std::string_view
 {
     switch (pad)
     {
-        case Padding::None: return "None";
-        case Padding::Zeros: return "Zeros";
-        case Padding::ANSI_X923: return "ANSI_X923";
-        case Padding::PKCS7: return "PKCS7";
-        case Padding::ISO_10126: return "ISO_10126";
+        case Padding::None: return "none";
+        case Padding::Zeros: return "zeros";
+        case Padding::PKCS7: return "pkcs7";
+        case Padding::ANSI_X923: return "ansi_x923";
+        case Padding::ISO_10126: return "iso_10126";
     }
-    return "Unknown";
+    std::unreachable();
 }
 
 [[nodiscard]]
-constexpr auto to_string(Algorithm algo) noexcept
+constexpr auto algorithm_to_sv(Algorithm algo) noexcept
     -> std::string_view
 {
     switch (algo)
     {
-        case Algorithm::Camellia128: return "Camellia128";
-        case Algorithm::Camellia192: return "Camellia192";
-        case Algorithm::Camellia256: return "Camellia256";
-        case Algorithm::RC5_32_12_16: return "RC5_32_12_16";
-        case Algorithm::RC5_32_20_16: return "RC5_32_20_16";
-        case Algorithm::RC5_64_20_32: return "RC5_64_20_32";
+        case Algorithm::Camellia128: return "camellia128";
+        case Algorithm::Camellia192: return "camellia192";
+        case Algorithm::Camellia256: return "camellia256";
+        case Algorithm::RC5_32_12_16: return "rc5_32_12_16";
+        case Algorithm::RC5_32_20_16: return "rc5_32_20_16";
+        case Algorithm::RC5_64_20_32: return "rc5_64_20_32";
     }
-    return "Unknown";
+    std::unreachable();
+}
+
+[[nodiscard]]
+constexpr auto mode_from_string(std::string_view mode) noexcept
+    -> std::optional<Mode>
+{
+    return magic_enum::enum_cast<Mode>(mode, magic_enum::case_insensitive);
+}
+
+[[nodiscard]]
+constexpr auto algorithm_from_string(std::string_view algo) noexcept
+    -> std::optional<Algorithm>
+{
+    return magic_enum::enum_cast<Algorithm>(algo, magic_enum::case_insensitive);
+}
+
+[[nodiscard]]
+constexpr auto padding_from_string(std::string_view pad) noexcept
+    -> std::optional<Padding>
+{
+    return magic_enum::enum_cast<Padding>(pad, magic_enum::case_insensitive);
 }
 
 } // namespace shd
@@ -227,13 +246,12 @@ struct std::formatter<shd::ChatConfig> : std::formatter<std::string_view>
     {
         return std::format_to(
             ctx.out(),
-            "Algorithm: {}, mode: {}, padding: {}, iv_size: {}",
-            shd::to_string(cfg.algorithm()),
-            shd::to_string(cfg.mode()),
-            shd::to_string(cfg.pad()),
-            std::to_string(cfg.iv_size())
+            "Algorithm: {}, mode: {}, padding: {}",
+            shd::algorithm_to_sv(cfg.algorithm()),
+            shd::mode_to_sv(cfg.mode()),
+            shd::padding_to_sv(cfg.pad())
         );
-}
+    }
 };
 
 #endif // SHARED_CHAT_CONFIG_HPP

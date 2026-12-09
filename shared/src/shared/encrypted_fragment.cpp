@@ -29,7 +29,6 @@ auto EncryptedFragment::create(
     UserId sender_id,
     ChatId chat_id,
     TimestampTz timestamp,
-    const ChatConfig& config,
     std::optional<InitializationVector> iv,
     std::uint32_t chunk_index,
     bool is_last_chunk,
@@ -38,18 +37,6 @@ auto EncryptedFragment::create(
 ) noexcept
     -> std::expected<EncryptedFragment, FragmentError>
 {
-    if (message_id.value() == 0)
-    {
-        return std::unexpected(FragmentError::InvalidMessageId);
-    }
-    if (sender_id.value() == 0)
-    {
-        return std::unexpected(FragmentError::InvalidSenderId);
-    }
-    if (chat_id.value() == 0)
-    {
-        return std::unexpected(FragmentError::InvalidChatId);
-    }
     if (payload.empty())
     {
         return std::unexpected(FragmentError::EmptyPayload);
@@ -57,26 +44,6 @@ auto EncryptedFragment::create(
     if (payload.size() > max_payload_bytes)
     {
         return std::unexpected(FragmentError::PayloadTooLarge);
-    }
-
-    const std::size_t expected_iv { config.iv_size() };
-    if (expected_iv == 0)
-    {
-        if (iv.has_value())
-        {
-            return std::unexpected(FragmentError::IvSizeMismatch);
-        }
-    }
-    else
-    {
-        if (!iv.has_value())
-        {
-            return std::unexpected(FragmentError::IvRequired);
-        }
-        if (iv->size() != expected_iv)
-        {
-            return std::unexpected(FragmentError::IvSizeMismatch);
-        }
     }
 
     return EncryptedFragment(
