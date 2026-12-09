@@ -41,11 +41,9 @@ auto UnblockFriendUseCase::execute(
     {
         return std::unexpected(domain::FriendError::NotFound);
     }
-    switch(opt_req->status())
+    auto success { opt_req->unblock(cmd.caller_id) };
+    if (!success)
     {
-    case domain::Friendship::Status::Blocked:
-        break;
-    default:
         return std::unexpected(domain::FriendError::FriendshipInvariantViolation);
     }
 

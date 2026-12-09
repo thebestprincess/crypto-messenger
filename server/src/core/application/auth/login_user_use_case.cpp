@@ -49,15 +49,10 @@ auto LoginUserUseCase::execute(
         return std::unexpected(domain::AuthError::BlockedUser);
     }
 
-    const auto verified_res { hasher_.verify(cmd.password, user.password_hash()) };
-    if (!verified_res)
-    {
-        logger_.error("Veify returned unexpected");
-        return std::unexpected(domain::AuthError::InternalError);
-    }
-    const bool success { *verified_res };
+    const auto success { hasher_.verify(cmd.password, user.password_hash()) };
     if (!success)
     {
+        logger_.error("Verification failure");
         return std::unexpected(domain::AuthError::InvalidLoginOrPassword);
     }
 

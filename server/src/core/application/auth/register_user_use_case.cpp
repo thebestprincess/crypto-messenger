@@ -1,8 +1,10 @@
 #include "register_user_use_case.hpp"
 #include "core/domain/shared/errors.hpp"
 #include "core/domain/user/user.hpp"
+#include "core/ports/driven/password_hasher.hpp"
 #include "core/ports/driven/user_repository.hpp"
 #include "core/ports/driving/auth_service.hpp"
+#include <expected>
 
 namespace server::app
 {
@@ -41,6 +43,11 @@ auto RegisterUserUseCase::execute(
     const auto hash_res { hasher_.hash(cmd.password) };
     if (!hash_res)
     {
+        if (hash_res.error() == ports::driven::PasswordHasherError::MemoryAllocationFailure)
+        {
+            return std::unexpected(domain::AuthError::InternalError);
+        }
+
         return std::unexpected(domain::AuthError::InvalidPasswordFormat);
     }
 
@@ -49,7 +56,15 @@ auto RegisterUserUseCase::execute(
     const auto saved_user_id_res { user_repo_.save(user) };
     if (!saved_user_id_res)
     {
-        return std::unexpected(domain::AuthError::InternalError);
+        switch (saved_user_id_res.error())
+        {
+        case domain::RepoError::AlreadyExists:
+            return std::unexpected(domain::AuthError::LoginAlreadyTaken);
+        case domain::RepoError::CorruptedData:
+            return std::unexpected(domain::AuthError::InvalidLoginOrPassword);
+        default:
+            return std::unexpected(domain::AuthError::InternalError);
+        }
     }
 
     logger_.info("Registered new user with id={}", *saved_user_id_res);

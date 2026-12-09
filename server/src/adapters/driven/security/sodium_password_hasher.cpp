@@ -27,7 +27,8 @@ auto SodiumPasswordHasher::hash(std::string_view raw) const
     }
 
     std::string out(crypto_pwhash_STRBYTES, '\0');
-    const int result { crypto_pwhash_str(
+    const int result {
+        crypto_pwhash_str(
             out.data(),
             raw.data(),
             raw.size(),
@@ -47,24 +48,20 @@ auto SodiumPasswordHasher::verify(
     std::string_view raw,
     const domain::PasswordHash& hash
 ) const
-    -> std::expected<bool, ports::driven::PasswordHasherError>
+    -> bool
 {
     if (raw.empty())
     {
         return false;
     }
 
-    const int result { crypto_pwhash_str_verify(
-        hash.hash_str().c_str(),
-        raw.data(),
-        raw.size()
+    const int result {
+        crypto_pwhash_str_verify(
+            hash.hash_str().c_str(),
+            raw.data(),
+            raw.size()
     )};
-    if (result != 0)
-    {
-        return std::unexpected(ports::driven::PasswordHasherError::VerificationFailure);
-    }
-
-    return true;
+    return result == 0;
 }
 
 } // namespace server::adapters::driven

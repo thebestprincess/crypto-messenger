@@ -44,7 +44,6 @@ auto RemoveFriendUseCase::execute(
     switch(opt_req->status())
     {
     case domain::Friendship::Status::Accepted:
-    case domain::Friendship::Status::Pending:
         break;
     default:
         return std::unexpected(domain::FriendError::FriendshipInvariantViolation);
@@ -54,6 +53,10 @@ auto RemoveFriendUseCase::execute(
     if (!remove_res)
     {
         return std::unexpected(domain::FriendError::InternalError);
+    }
+    if (!*remove_res)
+    {
+        return std::unexpected(domain::FriendError::NotFound);
     }
 
     return {};

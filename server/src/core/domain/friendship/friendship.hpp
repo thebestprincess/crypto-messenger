@@ -159,17 +159,11 @@ public:
 
     [[nodiscard]]
     constexpr auto unblock(shd::UserId blocker)
-        -> std::expected<bool, FriendshipError>
+        -> bool
     {
         if (status_ != Status::Blocked || blocker != blocker_)
         {
-            return std::unexpected(FriendshipError::InvalidBlocker);
-        }
-
-        auto res { transition_to(Status::Pending) };
-        if (!res)
-        {
-            return std::unexpected(res.error());
+            return false;
         }
 
         blocker_ = std::nullopt;

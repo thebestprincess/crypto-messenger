@@ -17,7 +17,7 @@ public:
     [[nodiscard]] auto verify(
         std::string_view raw,
         const domain::PasswordHash& hash
-    ) const -> std::expected<bool, ports::driven::PasswordHasherError> override;
+    ) const -> bool override;
 };
 
 

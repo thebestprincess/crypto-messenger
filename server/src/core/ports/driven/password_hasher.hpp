@@ -28,7 +28,7 @@ public:
     virtual auto verify(
         std::string_view raw,
         const domain::PasswordHash& hash
-    ) const -> std::expected<bool, PasswordHasherError> = 0;
+    ) const -> bool = 0;
 
 protected:
     [[nodiscard]]
