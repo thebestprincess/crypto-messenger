@@ -6,7 +6,8 @@ message(STATUS "Using protoc: ${Protobuf_PROTOC_EXECUTABLE}")
 add_library(messenger_proto STATIC
   auth.proto
   friendship.proto
-  # secret_chat.proto
+  secret_chat.proto
+  event_stream.proto
   # message.proto
 )
 target_compile_features(messenger_proto PUBLIC cxx_std_23)

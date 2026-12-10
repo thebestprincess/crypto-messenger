@@ -6,7 +6,8 @@ add_library(server_domain STATIC
   src/core/domain/user/login.cpp
   src/core/domain/user/password_hash.cpp
   src/core/domain/friendship/friendship.cpp
-  # src/core/domain/secret_chat/secret_chat.cpp
+  src/core/domain/secret_chat/secret_chat.cpp
+  src/core/domain/secret_chat/secret_chat_member.cpp
 )
 target_include_directories(server_domain PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(server_domain
@@ -37,11 +38,11 @@ add_library(server_application STATIC
   src/core/application/friendship/remove_friend_use_case.cpp
   src/core/application/friendship/send_request_use_case.cpp
   src/core/application/friendship/unblock_friend_use_case.cpp
-  # src/core/application/secret_chat/create_secret_chat_use_case.cpp
-  # src/core/application/secret_chat/connect_to_chat_use_case.cpp
-  # src/core/application/messaging/send_message_use_case.cpp
-  # src/core/application/messaging/receive_messages_use_case.cpp
-  # ... other .cpp
+  src/core/application/secret_chat/create_chat_use_case.cpp
+  src/core/application/secret_chat/connect_to_chat_use_case.cpp
+  src/core/application/secret_chat/close_chat_use_case.cpp
+  src/core/application/secret_chat/get_my_chats_use_case.cpp
+  src/core/application/secret_chat/disconnect_from_chat_use_case.cpp
 )
 target_link_libraries(server_application
   PUBLIC
@@ -52,7 +53,7 @@ target_link_libraries(server_application
     messenger::sanitizers
 )
 
-# Adapters: gRPC, proto, Postgres, RabbitMQ, Redis, spdlog
+# Adapters
 find_package(Protobuf CONFIG REQUIRED)
 find_package(gRPC CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
@@ -70,16 +71,19 @@ add_library(server_adapters
     src/adapters/driving/grpc/auth_grpc_handler.cpp
     src/adapters/driving/grpc/error_mapper.cpp
     src/adapters/driving/grpc/friendship_grpc_handler.cpp
+    src/adapters/driving/grpc/secret_chat_grpc_handler.cpp
+    src/adapters/driving/grpc/event_stream_grpc_handler.cpp
     src/adapters/driven/spdlog/spdlog_logger.cpp
     # src/adapters/driven/mocks/in_memory_user_repo.cpp
+    src/adapters/driven/registry/in_memory_chat_connection_registry.cpp
+    src/adapters/driven/events/in_memory_event_bus.cpp
     src/adapters/driven/security/sodium_password_hasher.cpp
     src/adapters/driven/security/jwt_token_service.cpp
     src/adapters/driven/postgres/pg_user_repository.cpp
     src/adapters/driven/postgres/pg_connection_pool.cpp
     src/adapters/driven/postgres/pg_friendship_repository.cpp
+    src/adapters/driven/postgres/pg_secret_chat_repository.cpp
     # src/adapters/driven/rabbitmq/rmq_message_broker.cpp
-    # src/adapters/driven/redis/redis_rate_limiter.cpp
-    # ... other .cpp
 )
 target_link_libraries(server_adapters
   PUBLIC
@@ -87,8 +91,8 @@ target_link_libraries(server_adapters
     messenger::proto
     gRPC::grpc++
     libpqxx::pqxx
-    # redis++::redis++
-    # rabbitmq::rabbitmq
+    redis++::redis++_static
+    rabbitmq::rabbitmq-static
     spdlog::spdlog
     OpenSSL::SSL
     OpenSSL::Crypto

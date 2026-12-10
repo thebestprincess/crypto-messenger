@@ -1,0 +1,25 @@
+syntax = "proto3";
+package messenger.events;
+
+service EventStreamService {
+  rpc Subscribe (SubscribeRequest) returns (stream SubscribeResponse);
+}
+
+message SubscribeRequest {}
+
+message PeerJoinedEvent {
+  uint64 chat_id = 1;
+  bytes peer_dh_public_key = 2;
+}
+
+message ChatClosedEvent {
+  uint64 chat_id = 1;
+}
+
+message SubscribeResponse {
+  oneof payload {
+    PeerJoinedEvent peer_joined = 1;
+    ChatClosedEvent chat_closed = 2;
+    // coming soon: IncomingFragmentEvent fragment = 3;
+  }
+}

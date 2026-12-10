@@ -6,6 +6,25 @@
 namespace server::domain
 {
 
+/*
+ * maybe:
+ * enum class ErrorCategory
+ * {
+ *     NotFound
+ *     Domain
+ *     Repository
+ *     Application
+ * };
+ *
+ * struct AppError
+ * {
+ *     ErrorCategory cat;
+ *     std::string_view code;       // program readable
+ *     std::string_view description;
+ * };
+ */
+
+
 enum class AuthError : std::uint8_t
 {
     InvalidLoginFormat,
@@ -31,6 +50,17 @@ enum class RepoError : std::uint8_t
     SaveFailure,
     RemoveFailure,
     AlreadyExists,
+    Conflict,
+};
+
+enum class RegistryError : std::uint8_t
+{
+    CorruptedData,
+    RegistryUnavailable,
+    AttachFailure,
+    DetachFailure,
+    AlreadyExists,
+    Conflict,
 };
 
 enum class FriendError : std::uint8_t
@@ -44,7 +74,17 @@ enum class FriendError : std::uint8_t
 
 enum class ChatError : std::uint8_t
 {
-
+    InvalidName,
+    SelfChatNotAllowed,
+    PeerIsNotAnAcceptedContact,
+    InternalError,
+    InvalidConfig,
+    InvalidDhPublicKey,
+    ChatNotFound,
+    NotAChatMember,
+    PublicKeyAlreadySubmitted,
+    InvalidChatState,
+    ConcurrentModification,
 };
 
 enum class MessageError : std::uint8_t
