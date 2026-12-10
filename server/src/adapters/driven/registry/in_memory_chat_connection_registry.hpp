@@ -16,8 +16,6 @@ namespace server::ports::driven
 class InMemoryChatConnectionRegistry final : public IChatConnectionRegistry
 {
 public:
-    ~InMemoryChatConnectionRegistry();
-
     [[nodiscard]] auto attach(shd::ChatId chat, shd::UserId user)
         -> std::expected<bool, domain::RegistryError> override;
 
