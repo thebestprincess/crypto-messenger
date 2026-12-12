@@ -19,6 +19,7 @@ class MessengerRecipe(ConanFile):
         "with_tests": True,
         "spdlog/*:header_only": False,  # speeds up recompilation
         "libpq/*:shared": True,
+        "boost/*:header_only": True
     }
 
     def layout(self):
@@ -32,6 +33,7 @@ class MessengerRecipe(ConanFile):
         self.requires("magic_enum/0.10.0")
         self.requires("jwt-cpp/0.7.2")
         self.requires("nlohmann_json/3.12.0")
+        self.requires("boost/1.91.0")
 
         if self.options.with_server:
             self.requires("libpqxx/8.0.2")
