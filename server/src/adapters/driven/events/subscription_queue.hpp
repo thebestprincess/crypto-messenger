@@ -1,5 +1,7 @@
-#ifndef SERVER_PORTS_DRIVING_EVENT_BUS_HPP
-#define SERVER_PORTS_DRIVING_EVENT_BUS_HPP
+#ifndef SERVER_ADAPTERS_DRIVEN_SUBSCRIPTION_QUEUE_HPP
+#define SERVER_ADAPTERS_DRIVEN_SUBSCRIPTION_QUEUE_HPP
+
+#include "core/ports/driven/event_publisher.hpp"
 
 #include <chrono>
 #include <condition_variable>
@@ -7,6 +9,7 @@
 #include <deque>
 #include <expected>
 #include <mutex>
+#include <utility>
 
 namespace server::adapters::driven
 {
@@ -18,18 +21,12 @@ enum class PushResult
     Closed,
 };
 
-enum class BusError
+template<std::size_t Capacity = 10>
+class SubscriptionQueue final : public ports::driven::IEventSubscription
 {
-    Timeout,
-    Closed,
-};
+    using Event = ports::driven::Event;
+    using SubscriptionError = ports::driven::SubscriptionError;
 
-template<
-    typename Event,
-    std::size_t Capacity = 10
->
-class SubscriptionQueue final
-{
 public:
     static_assert(Capacity > 0);
 
@@ -64,7 +61,7 @@ public:
 
     [[nodiscard]]
     auto pop_for(std::chrono::milliseconds timeout)
-        -> std::expected<Event, BusError>
+        -> std::expected<Event, SubscriptionError> override
     {
         std::unique_lock lock(mtx_);
 
@@ -77,11 +74,11 @@ public:
 
         if (!ready)
         {
-            return std::unexpected(BusError::Timeout);
+            return std::unexpected(SubscriptionError::Timeout);
         }
         if (closed_)
         {
-            return std::unexpected(BusError::Closed);
+            return std::unexpected(SubscriptionError::Closed);
         }
 
         Event event { std::move(event_q_.front()) };
@@ -102,4 +99,4 @@ public:
 
 } // namespace server::adapters::driven
 
-#endif // SERVER_PORTS_DRIVING_EVENT_BUS_HPP
+#endif // SERVER_ADAPTERS_DRIVEN_SUBSCRIPTION_QUEUE_HPP

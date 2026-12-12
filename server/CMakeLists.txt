@@ -43,6 +43,7 @@ add_library(server_application STATIC
   src/core/application/secret_chat/close_chat_use_case.cpp
   src/core/application/secret_chat/get_my_chats_use_case.cpp
   src/core/application/secret_chat/disconnect_from_chat_use_case.cpp
+  src/core/application/messaging/send_fragment_use_case.cpp
 )
 target_link_libraries(server_application
   PUBLIC
@@ -73,10 +74,12 @@ add_library(server_adapters
     src/adapters/driving/grpc/friendship_grpc_handler.cpp
     src/adapters/driving/grpc/secret_chat_grpc_handler.cpp
     src/adapters/driving/grpc/event_stream_grpc_handler.cpp
+    src/adapters/driving/grpc/messaging_grpc_handler.cpp
     src/adapters/driven/spdlog/spdlog_logger.cpp
     # src/adapters/driven/mocks/in_memory_user_repo.cpp
     src/adapters/driven/registry/in_memory_chat_connection_registry.cpp
     src/adapters/driven/events/in_memory_event_bus.cpp
+    src/adapters/driven/messaging/in_memory_message_broker.cpp
     src/adapters/driven/security/sodium_password_hasher.cpp
     src/adapters/driven/security/jwt_token_service.cpp
     src/adapters/driven/postgres/pg_user_repository.cpp

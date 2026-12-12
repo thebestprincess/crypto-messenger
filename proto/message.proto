@@ -1,0 +1,42 @@
+syntax = "proto3";
+package messenger.messaging;
+
+service MessageService {
+  rpc SendFragment (SendFragmentRequest) returns (SendFragmentResponse);
+  rpc AckFragment (AckFragmentRequest) returns (AckFragmentResponse);
+}
+
+enum PayloadType {
+  PAYLOAD_TYPE_UNSPECIFIED = 0;
+  PAYLOAD_TYPE_TEXT = 1;
+  PAYLOAD_TYPE_FILE = 2;
+}
+
+message Fragment {
+  uint64 chat_id = 1;
+  uint64 message_id = 2;
+  uint32 chunk_index = 3;
+  bool is_last_chunk = 4;
+  PayloadType payload_type = 5;
+  optional bytes iv = 6;
+  bytes ciphertext = 7;
+}
+
+message SendFragmentRequest {
+  Fragment fragment = 1;
+}
+message SendFragmentResponse {}
+
+message AckFragmentRequest {
+  uint64 chat_id = 1;
+  uint64 sender_id = 2;
+  uint64 message_id = 3;
+  uint32 chunk_index = 4;
+}
+message AckFragmentResponse {}
+
+message IncomingFragmentEvent {
+  Fragment fragment = 1;
+  uint64 sender_id = 2;
+  uint64 accepted_at_unix_us = 3;
+}

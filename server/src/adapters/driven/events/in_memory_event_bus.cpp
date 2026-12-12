@@ -6,7 +6,7 @@ namespace server::adapters::driven
 {
 
 auto InMemoryEventBus::subscribe(shd::UserId user)
-    -> std::shared_ptr<Queue>
+    -> Subscription
 {
     const std::scoped_lock lock { mutex_ };
 
@@ -19,19 +19,21 @@ auto InMemoryEventBus::subscribe(shd::UserId user)
     return it->second;
 }
 
-auto InMemoryEventBus::unsubscribe(
+void InMemoryEventBus::unsubscribe(
     shd::UserId user,
-    const std::shared_ptr<Queue>& queue
+    const Subscription& subscription
 )
-    -> void
 {
+    std::shared_ptr<Queue> queue;
     {
         const std::scoped_lock lock { mutex_ };
         const auto it { subscriptions_.find(user) };
-        if (it != subscriptions_.end() && it->second == queue)
+        if (it == subscriptions_.end() || it->second != subscription)
         {
-            subscriptions_.erase(it);
+            return;
         }
+        queue = std::move(it->second);
+        subscriptions_.erase(it);
     }
 
     queue->close();

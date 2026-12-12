@@ -1,6 +1,8 @@
 syntax = "proto3";
 package messenger.events;
 
+import "message.proto";
+
 service EventStreamService {
   rpc Subscribe (SubscribeRequest) returns (stream SubscribeResponse);
 }
@@ -20,6 +22,6 @@ message SubscribeResponse {
   oneof payload {
     PeerJoinedEvent peer_joined = 1;
     ChatClosedEvent chat_closed = 2;
-    // coming soon: IncomingFragmentEvent fragment = 3;
+    .messenger.messaging.IncomingFragmentEvent fragment = 3;
   }
 }

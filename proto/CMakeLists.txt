@@ -8,7 +8,7 @@ add_library(messenger_proto STATIC
   friendship.proto
   secret_chat.proto
   event_stream.proto
-  # message.proto
+  message.proto
 )
 target_compile_features(messenger_proto PUBLIC cxx_std_23)
 add_library(messenger::proto ALIAS messenger_proto)

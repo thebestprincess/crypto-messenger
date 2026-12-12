@@ -1,7 +1,8 @@
 #ifndef SERVER_ADAPTERS_DRIVING_EVENT_STREAM_GRPC_HANDLER_HPP
 #define SERVER_ADAPTERS_DRIVING_EVENT_STREAM_GRPC_HANDLER_HPP
 
-#include "adapters/driven/events/in_memory_event_bus.hpp"
+#include "core/ports/driven/event_publisher.hpp"
+#include "core/ports/driven/message_broker.hpp"
 #include "core/ports/driven/token_service.hpp"
 
 #include "event_stream.grpc.pb.h"
@@ -17,7 +18,8 @@ class EventStreamGrpcHandler : public messenger::events::EventStreamService::Ser
 public:
     EventStreamGrpcHandler(
         ports::driven::ISessionTokenService& token_service_,
-        driven::InMemoryEventBus& event_bus_
+        ports::driven::IEventBus& event_bus,
+        ports::driven::IMessageBroker& broker
     );
 
     auto Subscribe(
@@ -28,13 +30,15 @@ public:
 
 private:
     ports::driven::ISessionTokenService& token_service_;
-    driven::InMemoryEventBus& event_bus_;
+    ports::driven::IEventBus& event_bus_;
+    ports::driven::IMessageBroker& broker_;
 
     struct SubscriptionGuard
     {
-        driven::InMemoryEventBus& bus;
+        ports::driven::IEventBus& bus;
+        ports::driven::IMessageBroker& broker;
         shd::UserId user;
-        const std::shared_ptr<driven::InMemoryEventBus::Queue>& queue;
+        const ports::driven::IEventBus::Subscription& queue;
 
         ~SubscriptionGuard();
     };

@@ -10,17 +10,17 @@
 namespace server::adapters::driven
 {
 
-class InMemoryEventBus final : public ports::driven::IEventPublisher
+class InMemoryEventBus final : public ports::driven::IEventBus
 {
 public:
-    using Queue = SubscriptionQueue<ports::driven::Event, 32>;
-
     [[nodiscard]]
-    auto subscribe(shd::UserId user) -> std::shared_ptr<Queue>;
-    auto unsubscribe(shd::UserId user, const std::shared_ptr<Queue>& queue) -> void;
+    auto subscribe(shd::UserId user) -> Subscription override;
+    auto unsubscribe(shd::UserId user, const Subscription& subscription) -> void override;
     auto publish(ports::driven::Event event) -> void override;
 
 private:
+    using Queue = SubscriptionQueue<32>;
+
     std::mutex mutex_{};
     std::unordered_map<shd::UserId, std::shared_ptr<Queue>> subscriptions_{};
 };
