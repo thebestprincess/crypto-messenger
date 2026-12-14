@@ -1,0 +1,12 @@
+#ifndef CLIENT_ADAPTERS_DRIVEN_SQLITE_MIGRATIONS_HPP
+#define CLIENT_ADAPTERS_DRIVEN_SQLITE_MIGRATIONS_HPP
+
+namespace client::adapters::driven
+{
+
+inline constexpr char create_local_chats[] { R"sql(@CREATE_LOCAL_CHATS_SQL@)sql" };
+inline constexpr char create_local_messages[] { R"sql(@CREATE_LOCAL_MESSAGES_SQL@)sql" };
+
+} // namespace client::adapters::driven
+
+#endif // CLIENT_ADAPTERS_DRIVEN_SQLITE_MIGRATIONS_HPP

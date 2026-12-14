@@ -65,6 +65,12 @@ struct ChatConnection
     std::optional<shd::DhPublicKey> peer_dh_public_key;
 };
 
+struct ConnectToChatResult
+{
+    domain::LocalChat::State state;
+    bool key_ready {};
+};
+
 struct ChatSummary
 {
     shd::ChatId chat;
