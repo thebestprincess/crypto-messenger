@@ -22,7 +22,7 @@ AuthGrpcClient::AuthGrpcClient(
     : stub_(auth::AuthService::NewStub(channel))
 {}
 
-auto AuthGrpcClient::execute(const ports::RegisterCommand& command)
+auto AuthGrpcClient::register_user(const ports::RegisterCommand& command)
     -> ServerResult<shd::UserId>
 {
     auth::RegisterRequest request;
@@ -36,7 +36,7 @@ auto AuthGrpcClient::execute(const ports::RegisterCommand& command)
     });
 }
 
-auto AuthGrpcClient::execute(const ports::LoginCommand& command)
+auto AuthGrpcClient::login_user(const ports::LoginCommand& command)
     -> ServerResult<shd::SessionToken>
 {
     auth::LoginRequest request;
