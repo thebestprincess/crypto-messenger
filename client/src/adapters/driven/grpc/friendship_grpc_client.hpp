@@ -6,6 +6,7 @@
 
 #include <grpcpp/channel.h>
 
+#include <chrono>
 #include <memory>
 #include <vector>
 
@@ -22,7 +23,10 @@ class FriendshipGrpcClient final
     , public ports::driven::IGetPendingRequests
 {
 public:
-    explicit FriendshipGrpcClient(const std::shared_ptr<grpc::Channel>& channel);
+    explicit FriendshipGrpcClient(
+        const std::shared_ptr<grpc::Channel>& channel,
+        std::chrono::milliseconds timeout
+    );
 
     [[nodiscard]]
     auto send_request(
@@ -61,6 +65,7 @@ public:
         -> ports::ServerResult<std::vector<ports::PendingRequest>> override;
 
 private:
+    std::chrono::milliseconds timeout_;
     std::unique_ptr<messenger::friendship::FriendshipService::Stub> stub_;
 };
 

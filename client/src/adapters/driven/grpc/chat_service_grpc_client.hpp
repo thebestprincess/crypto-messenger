@@ -6,6 +6,7 @@
 
 #include <grpcpp/channel.h>
 
+#include <chrono>
 #include <memory>
 #include <vector>
 
@@ -20,7 +21,10 @@ class SecretChatGrpcClient final
     , public ports::driven::IGetMyChats
 {
 public:
-    explicit SecretChatGrpcClient(const std::shared_ptr<grpc::Channel>& channel);
+    explicit SecretChatGrpcClient(
+        const std::shared_ptr<grpc::Channel>& channel,
+        std::chrono::milliseconds timeout
+    );
 
     [[nodiscard]] auto create_chat(
         const shd::SessionToken& token,
@@ -46,6 +50,7 @@ public:
         -> ports::ServerResult<std::vector<ports::ChatSummary>> override;
 
 private:
+    std::chrono::milliseconds timeout_;
     std::unique_ptr<messenger::secret_chat::SecretChatService::Stub> stub_;
 };
 

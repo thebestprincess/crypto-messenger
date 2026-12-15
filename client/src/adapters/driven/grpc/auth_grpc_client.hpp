@@ -6,6 +6,7 @@
 
 #include <grpcpp/channel.h>
 
+#include <chrono>
 #include <memory>
 
 namespace client::adapters::driven
@@ -16,7 +17,7 @@ class AuthGrpcClient final
     , public ports::driven::ILoginUser
 {
 public:
-    explicit AuthGrpcClient(const std::shared_ptr<grpc::Channel>& channel);
+    explicit AuthGrpcClient(const std::shared_ptr<grpc::Channel>& channel, std::chrono::milliseconds timeout);
 
     [[nodiscard]] auto register_user(const ports::RegisterCommand& command)
         -> ports::ServerResult<shd::UserId> override;
@@ -25,6 +26,7 @@ public:
         -> ports::ServerResult<shd::SessionToken> override;
 
 private:
+    std::chrono::milliseconds timeout_;
     std::unique_ptr<messenger::auth::AuthService::Stub> stub_;
 };
 

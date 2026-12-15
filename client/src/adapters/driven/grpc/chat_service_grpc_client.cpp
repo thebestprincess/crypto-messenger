@@ -117,9 +117,11 @@ auto decode_config(const chat_rpc::ChatConfig& config)
 } // namespace
 
 SecretChatGrpcClient::SecretChatGrpcClient(
-    const std::shared_ptr<grpc::Channel>& channel
+    const std::shared_ptr<grpc::Channel>& channel,
+    std::chrono::milliseconds timeout
 )
-    : stub_(chat_rpc::SecretChatService::NewStub(channel))
+    : timeout_(timeout)
+    , stub_(chat_rpc::SecretChatService::NewStub(channel))
 {}
 
 auto SecretChatGrpcClient::create_chat(
@@ -144,7 +146,7 @@ auto SecretChatGrpcClient::create_chat(
     config.set_mode(*mode);
     config.set_padding(*padding);
 
-    auto response { call(*stub_, &chat_rpc::SecretChatService::Stub::CreateChat, request, &token) };
+    auto response { call(timeout_, *stub_, &chat_rpc::SecretChatService::Stub::CreateChat, request, &token) };
     return std::move(response).and_then([](const chat_rpc::CreateChatResponse& result)
     {
         return response_id<shd::ChatId>(result.chat_id());
@@ -162,7 +164,7 @@ auto SecretChatGrpcClient::connect_to_chat(
     const auto key_bytes { command.dh_public_key.key() };
     request.set_dh_public_key(key_bytes.data(), key_bytes.size());
 
-    const auto response { call(*stub_, &chat_rpc::SecretChatService::Stub::ConnectToChat, request, &token) };
+    const auto response { call(timeout_, *stub_, &chat_rpc::SecretChatService::Stub::ConnectToChat, request, &token) };
     if (!response)
     {
         return std::unexpected(response.error());
@@ -196,7 +198,7 @@ auto SecretChatGrpcClient::disconnect_from_chat(
 {
     chat_rpc::DisconnectFromChatRequest request;
     request.set_chat_id(chat.value());
-    return completed(call(*stub_, &chat_rpc::SecretChatService::Stub::DisconnectFromChat, request, &token));
+    return completed(call(timeout_, *stub_, &chat_rpc::SecretChatService::Stub::DisconnectFromChat, request, &token));
 }
 
 auto SecretChatGrpcClient::close_chat(
@@ -207,16 +209,19 @@ auto SecretChatGrpcClient::close_chat(
 {
     chat_rpc::CloseChatRequest request;
     request.set_chat_id(chat.value());
-    return completed(call(*stub_, &chat_rpc::SecretChatService::Stub::CloseChat, request, &token));
+    return completed(call(timeout_, *stub_, &chat_rpc::SecretChatService::Stub::CloseChat, request, &token));
 }
 
 auto SecretChatGrpcClient::get_my_chats(const shd::SessionToken& token)
     -> ServerResult<std::vector<ports::ChatSummary>>
 {
     const auto response {
-        call(*stub_,
+        call(
+            timeout_,
+            *stub_,
             &chat_rpc::SecretChatService::Stub::GetMyChats,
-            chat_rpc::GetMyChatsRequest{}, &token)
+            chat_rpc::GetMyChatsRequest{}, &token
+        )
     };
     if (!response)
     {

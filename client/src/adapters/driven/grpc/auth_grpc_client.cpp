@@ -17,9 +17,11 @@ using domain::ServerErrorKind;
 } // namespace
 
 AuthGrpcClient::AuthGrpcClient(
-    const std::shared_ptr<grpc::Channel>& channel
+    const std::shared_ptr<grpc::Channel>& channel,
+    std::chrono::milliseconds timeout
 )
-    : stub_(auth::AuthService::NewStub(channel))
+    : timeout_(timeout)
+    , stub_(auth::AuthService::NewStub(channel))
 {}
 
 auto AuthGrpcClient::register_user(const ports::RegisterCommand& command)
@@ -29,7 +31,7 @@ auto AuthGrpcClient::register_user(const ports::RegisterCommand& command)
     request.set_login(command.login);
     request.set_password(command.password);
 
-    auto response { call(*stub_, &auth::AuthService::Stub::Register, request) };
+    auto response { call(timeout_, *stub_, &auth::AuthService::Stub::Register, request) };
     return std::move(response).and_then([](const auth::RegisterResponse& result)
     {
         return response_id<shd::UserId>(result.user_id());
@@ -43,7 +45,7 @@ auto AuthGrpcClient::login_user(const ports::LoginCommand& command)
     request.set_login(command.login);
     request.set_password(command.password);
 
-    const auto response { call(*stub_, &auth::AuthService::Stub::Login, request) };
+    const auto response { call(timeout_, *stub_, &auth::AuthService::Stub::Login, request) };
     if (!response)
     {
         return std::unexpected(response.error());

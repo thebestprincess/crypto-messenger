@@ -20,9 +20,10 @@ using domain::ServerErrorKind;
 } // namespace
 
 FriendshipGrpcClient::FriendshipGrpcClient(
-    const std::shared_ptr<grpc::Channel>& channel
+    const std::shared_ptr<grpc::Channel>& channel, std::chrono::milliseconds timeout
 )
-    : stub_(friendship::FriendshipService::NewStub(channel))
+    : timeout_(timeout)
+    , stub_(friendship::FriendshipService::NewStub(channel))
 {}
 
 auto FriendshipGrpcClient::send_request(
@@ -34,7 +35,7 @@ auto FriendshipGrpcClient::send_request(
     friendship::SendRequest request;
     request.set_target_user_id(target.value());
 
-    auto response { call(*stub_, &friendship::FriendshipService::Stub::Send, request, &token) };
+    auto response { call(timeout_, *stub_, &friendship::FriendshipService::Stub::Send, request, &token) };
     return std::move(response).and_then([](const friendship::SendResponse& result)
     {
         return response_id<shd::FriendshipId>(result.friendship_id());
@@ -49,7 +50,7 @@ auto FriendshipGrpcClient::accept_request(
 {
     friendship::AcceptRequest request;
     request.set_friendship_id(id.value());
-    return completed(call(*stub_, &friendship::FriendshipService::Stub::Accept, request, &token));
+    return completed(call(timeout_, *stub_, &friendship::FriendshipService::Stub::Accept, request, &token));
 }
 
 auto FriendshipGrpcClient::decline_request(
@@ -60,7 +61,7 @@ auto FriendshipGrpcClient::decline_request(
 {
     friendship::DeclineRequest request;
     request.set_friendship_id(id.value());
-    return completed(call(*stub_, &friendship::FriendshipService::Stub::Decline, request, &token));
+    return completed(call(timeout_, *stub_, &friendship::FriendshipService::Stub::Decline, request, &token));
 }
 
 auto FriendshipGrpcClient::remove_friend(
@@ -71,7 +72,7 @@ auto FriendshipGrpcClient::remove_friend(
 {
     friendship::RemoveFriendRequest request;
     request.set_target_user_id(target.value());
-    return completed(call(*stub_, &friendship::FriendshipService::Stub::RemoveFriend, request, &token));
+    return completed(call(timeout_, *stub_, &friendship::FriendshipService::Stub::RemoveFriend, request, &token));
 }
 
 auto FriendshipGrpcClient::unblock_friend(
@@ -82,14 +83,14 @@ auto FriendshipGrpcClient::unblock_friend(
 {
     friendship::UnblockFriendRequest request;
     request.set_target_user_id(target.value());
-    return completed(call(*stub_, &friendship::FriendshipService::Stub::UnblockFriend, request, &token));
+    return completed(call(timeout_, *stub_, &friendship::FriendshipService::Stub::UnblockFriend, request, &token));
 }
 
 auto FriendshipGrpcClient::get_friends(const shd::SessionToken& token)
     -> ServerResult<std::vector<ports::FriendInfo>>
 {
     const auto response {
-        call(*stub_, &friendship::FriendshipService::Stub::GetFriendList, friendship::GetFriendListRequest{}, &token)
+        call(timeout_, *stub_, &friendship::FriendshipService::Stub::GetFriendList, friendship::GetFriendListRequest{}, &token)
     };
     if (!response)
     {
@@ -118,7 +119,7 @@ auto FriendshipGrpcClient::get_pending_requests(const shd::SessionToken& token)
     -> ServerResult<std::vector<ports::PendingRequest>>
 {
     const auto response {
-        call(*stub_, &friendship::FriendshipService::Stub::GetPendingList, friendship::GetPendingListRequest{}, &token)
+        call(timeout_, *stub_, &friendship::FriendshipService::Stub::GetPendingList, friendship::GetPendingListRequest{}, &token)
     };
     if (!response)
     {

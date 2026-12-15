@@ -9,6 +9,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <stop_token>
 #include <utility>
 
 namespace client::adapters::driven::detail
@@ -39,19 +40,22 @@ template <
     typename Response
 >
 auto call(
+    std::chrono::milliseconds timeout,
     Stub& stub,
     grpc::Status (Stub::*rpc)(grpc::ClientContext*, const Request&, Response*),
     const Request& request,
-    const shd::SessionToken* token = nullptr
+    const shd::SessionToken* token = nullptr,
+    std::stop_token stop = {}
 )
     -> ServerResult<Response>
 {
     grpc::ClientContext context;
-    context.set_deadline(std::chrono::system_clock::now() + std::chrono::seconds{3});
+    context.set_deadline(std::chrono::system_clock::now() + timeout);
     if (token)
     {
         attach_token(context, *token);
     }
+    const std::stop_callback cancel { stop, [&context] { context.TryCancel(); } };
 
     Response response;
     const auto status { (stub.*rpc)(&context, request, &response) };
