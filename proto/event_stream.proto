@@ -23,5 +23,6 @@ message SubscribeResponse {
     PeerJoinedEvent peer_joined = 1;
     ChatClosedEvent chat_closed = 2;
     .messenger.messaging.IncomingFragmentEvent fragment = 3;
+    .messenger.messaging.TransferCancelledEvent transfer_cancelled = 4;
   }
 }

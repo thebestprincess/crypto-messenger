@@ -4,6 +4,9 @@ package messenger.messaging;
 service MessageService {
   rpc SendFragment (SendFragmentRequest) returns (SendFragmentResponse);
   rpc AckFragment (AckFragmentRequest) returns (AckFragmentResponse);
+  rpc GetFileDelivery (GetFileDeliveryRequest) returns (GetFileDeliveryResponse);
+  rpc CancelTransfer (CancelTransferRequest) returns (TransferControlResponse);
+  rpc AckTransferCancellation (AckTransferCancellationRequest) returns (TransferControlResponse);
 }
 
 enum PayloadType {
@@ -20,12 +23,17 @@ message Fragment {
   PayloadType payload_type = 5;
   optional bytes iv = 6;
   bytes ciphertext = 7;
+  optional string file_name = 8;
+  // Required only on the final fragment of a message using Zeros padding.
+  optional uint32 plaintext_size = 9;
 }
 
 message SendFragmentRequest {
   Fragment fragment = 1;
 }
-message SendFragmentResponse {}
+message SendFragmentResponse {
+  uint64 sender_id = 1;
+}
 
 message AckFragmentRequest {
   uint64 chat_id = 1;
@@ -33,7 +41,42 @@ message AckFragmentRequest {
   uint64 message_id = 3;
   uint32 chunk_index = 4;
 }
-message AckFragmentResponse {}
+message AckFragmentResponse {
+  bool cancelled = 1;
+}
+
+message GetFileDeliveryRequest {
+  uint64 chat_id = 1;
+  uint64 message_id = 2;
+}
+message GetFileDeliveryResponse {
+  bool delivered = 1;
+}
+
+message TransferId {
+  uint64 chat_id = 1;
+  uint64 sender_id = 2;
+  uint64 message_id = 3;
+}
+
+message CancelTransferRequest {
+  // An omitted sender_id identifies a cancellation by the authenticated sender.
+  uint64 chat_id = 1;
+  optional uint64 sender_id = 2;
+  uint64 message_id = 3;
+}
+
+message AckTransferCancellationRequest {
+  TransferId transfer = 1;
+}
+
+message TransferControlResponse {}
+
+message TransferCancelledEvent {
+  TransferId transfer = 1;
+  bool by_sender = 2;
+  bool disconnected = 3;
+}
 
 message IncomingFragmentEvent {
   Fragment fragment = 1;
