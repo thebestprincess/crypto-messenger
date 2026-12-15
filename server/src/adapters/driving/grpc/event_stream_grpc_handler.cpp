@@ -1,5 +1,6 @@
 #include "event_stream_grpc_handler.hpp"
 
+#include "adapters/encrypted_fragment_proto.hpp"
 #include "core/ports/driven/event_publisher.hpp"
 #include "grpc_auth.hpp"
 
@@ -14,26 +15,8 @@ namespace
 auto fragment_response(const shd::EncryptedFragment& fragment)
     -> messenger::events::SubscribeResponse
 {
-    namespace pb = messenger::messaging;
     messenger::events::SubscribeResponse response;
-    auto* incoming { response.mutable_fragment() };
-    incoming->set_sender_id(fragment.sender_id().value());
-    incoming->set_accepted_at_unix_us(fragment.timestamp().to_epoch_us());
-
-    auto* payload { incoming->mutable_fragment() };
-    payload->set_chat_id(fragment.chat_id().value());
-    payload->set_message_id(fragment.message_id().value());
-    payload->set_chunk_index(fragment.chunk_index());
-    payload->set_is_last_chunk(fragment.is_last_chunk());
-    payload->set_payload_type(fragment.payload_type() == shd::EncryptedFragment::PayloadType::Text
-        ? pb::PAYLOAD_TYPE_TEXT : pb::PAYLOAD_TYPE_FILE);
-    if (const auto& iv { fragment.iv() }; iv)
-    {
-        const auto bytes { iv->bytes() };
-        payload->set_iv(bytes.data(), bytes.size());
-    }
-    const auto ciphertext { fragment.payload() };
-    payload->set_ciphertext(ciphertext.data(), ciphertext.size());
+    *response.mutable_fragment() = encode_fragment(fragment);
     return response;
 }
 
@@ -57,16 +40,37 @@ auto event_response(const ports::driven::Event& event)
     return response;
 }
 
+auto cancellation_response(const shd::TransferCancelled& cancelled)
+    -> messenger::events::SubscribeResponse
+{
+    messenger::events::SubscribeResponse response;
+
+    auto* notice { response.mutable_transfer_cancelled() };
+    notice->set_by_sender(cancelled.by_sender);
+    notice->set_disconnected(cancelled.disconnected);
+
+    auto* transfer { notice->mutable_transfer() };
+    transfer->set_chat_id(cancelled.transfer.chat.value());
+    transfer->set_sender_id(cancelled.transfer.sender.value());
+    transfer->set_message_id(cancelled.transfer.message.value());
+
+    return response;
+}
+
 } // namespace
 
 EventStreamGrpcHandler::EventStreamGrpcHandler(
     ports::driven::ISessionTokenService& token_service,
     ports::driven::IEventBus& event_bus,
-    ports::driven::IMessageBroker& broker
+    ports::driven::IMessageBroker& broker,
+    const ports::driven::IChatConnectionRegistry& connections,
+    std::chrono::milliseconds poll_interval
 )
     : token_service_(token_service)
     , event_bus_(event_bus)
     , broker_(broker)
+    , connections_(connections)
+    , poll_interval_(poll_interval)
 {}
 
 EventStreamGrpcHandler::SubscriptionGuard::~SubscriptionGuard()
@@ -83,8 +87,6 @@ auto EventStreamGrpcHandler::Subscribe(
     -> grpc::Status
 try
 {
-    using namespace std::chrono_literals;
-
     const auto caller_res { authenticate(ctx, token_service_) };
     if (!caller_res)
     {
@@ -104,7 +106,7 @@ try
 
     while (!ctx->IsCancelled())
     {
-        auto event { queue->pop_for(250ms) };
+        auto event { queue->pop_for(poll_interval_) };
         if (!event && event.error() == ports::driven::SubscriptionError::Closed)
         {
             return { grpc::StatusCode::UNAVAILABLE, "Subscription queue closed" };
@@ -113,8 +115,44 @@ try
         {
             break;
         }
-        if (const auto fragment { broker_.claim_next(*caller_res) };
-            fragment && !writer->Write(fragment_response(*fragment)))
+
+        if (const auto cancelled { broker_.claim_cancellation(*caller_res) };
+            cancelled && !writer->Write(cancellation_response(*cancelled)))
+        {
+            break;
+        }
+
+        const auto fragment { broker_.claim_next(*caller_res) };
+        if (!fragment)
+        {
+            continue;
+        }
+
+        const auto recipient_attached { connections_.is_attached(fragment->chat_id(), *caller_res) };
+        const auto sender_attached { connections_.is_attached(fragment->chat_id(), fragment->sender_id()) };
+        if (!recipient_attached || !sender_attached)
+        {
+            return {grpc::StatusCode::UNAVAILABLE, "Could not check secret chat connection"};
+        }
+        if (!*recipient_attached || !*sender_attached)
+        {
+            broker_.cancel_files_for_disconnect(fragment->chat_id(), !*recipient_attached ? *caller_res : fragment->sender_id());
+            if (!broker_.acknowledge(
+                    *caller_res,
+                    {
+                        fragment->chat_id(),
+                        fragment->sender_id(),
+                        fragment->message_id(),
+                        fragment->chunk_index()
+                    }
+            ))
+            {
+                return {grpc::StatusCode::UNAVAILABLE, "Could not discard fragment for disconnected chat"};
+            }
+            continue;
+        }
+
+        if (!writer->Write(fragment_response(*fragment)))
         {
             break;
         }
