@@ -44,6 +44,7 @@ add_library(server_application STATIC
   src/core/application/secret_chat/get_my_chats_use_case.cpp
   src/core/application/secret_chat/disconnect_from_chat_use_case.cpp
   src/core/application/messaging/send_fragment_use_case.cpp
+  src/core/application/messaging/cancel_transfer_use_case.cpp
 )
 target_link_libraries(server_application
   PUBLIC
@@ -86,7 +87,7 @@ add_library(server_adapters
     src/adapters/driven/postgres/pg_connection_pool.cpp
     src/adapters/driven/postgres/pg_friendship_repository.cpp
     src/adapters/driven/postgres/pg_secret_chat_repository.cpp
-    # src/adapters/driven/rabbitmq/rmq_message_broker.cpp
+    src/adapters/driven/rabbitmq/rabbitmq_message_broker.cpp
 )
 target_link_libraries(server_adapters
   PUBLIC
@@ -109,8 +110,7 @@ target_link_libraries(server_adapters
 
 # Composition Root
 add_executable(server_app
-  # src/app/config.cpp
-  # src/app/application_container.cpp
+  src/app/config.cpp
   src/app/main.cpp
 )
 set_target_properties(server_app PROPERTIES OUTPUT_NAME "server")

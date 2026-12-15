@@ -1,0 +1,18 @@
+{
+  "listen_address": "0.0.0.0:50051",
+  "log_path": "logs/server.log",
+  "postgres_host": "localhost",
+  "postgres_port": 5432,
+  "postgres_database": "messenger",
+  "postgres_user": "app",
+  "postgres_pool_size": 10,
+  "jwt_ttl_seconds": 86400,
+  "event_poll_ms": 250,
+  "rabbitmq_host": "127.0.0.1",
+  "rabbitmq_port": 5672,
+  "rabbitmq_user": "messenger",
+  "rabbitmq_vhost": "/",
+  "rabbitmq_rpc_timeout_ms": 2000,
+  "rabbitmq_handshake_timeout_ms": 8000,
+  "rabbitmq_reconnect_delay_ms": 1000
+}

@@ -1,0 +1,11 @@
+{
+  "server_address": "localhost:50051",
+  "data_directory": "client/data",
+  "rpc_timeout_ms": 3000,
+  "stream_ready_timeout_ms": 3000,
+  "stream_reconnect_delay_ms": 500,
+  "queue_retry_timeout_ms": 10000,
+  "queue_retry_interval_ms": 100,
+  "delivery_poll_interval_ms": 200,
+  "file_chunk_bytes": 524288
+}
