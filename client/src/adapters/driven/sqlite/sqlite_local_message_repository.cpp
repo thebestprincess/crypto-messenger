@@ -263,7 +263,14 @@ auto SqliteLocalMessageRepository::query_messages(std::int64_t chat) const
     try
     {
         SQLite::Statement select(db_, R"sql(
-            SELECT chat_id, sender_id, message_id, sent_at_us, payload_type, payload, direction
+            SELECT
+                chat_id,
+                sender_id,
+                message_id,
+                sent_at_us,
+                payload_type,
+                payload,
+                direction
             FROM local_messages
             WHERE chat_id = ?1
             ORDER BY sent_at_us, sender_id, message_id

@@ -37,7 +37,8 @@ template<std::size_t BlockSize = 8UZ>
     std::span<const std::byte> input,
     std::span<std::byte> output,
     shd::Padding padding
-) noexcept -> std::expected<std::size_t, PaddingError>
+) noexcept
+    -> std::expected<std::size_t, PaddingError>
 {
     const auto count { padding_size<BlockSize>(input.size(), padding) };
     if (output.size() < input.size() || output.size() - input.size() < count)
@@ -89,7 +90,8 @@ template<std::size_t BlockSize = 8UZ>
     std::span<const std::byte> input,
     shd::Padding padding,
     std::optional<std::size_t> plaintext_size = {}
-) noexcept -> std::expected<std::span<const std::byte>, PaddingError>
+) noexcept
+    -> std::expected<std::span<const std::byte>, PaddingError>
 {
     static_assert(BlockSize > 0 && BlockSize <= 255);
 

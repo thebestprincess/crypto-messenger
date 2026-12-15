@@ -20,7 +20,8 @@ using domain::ServerErrorKind;
 } // namespace
 
 FriendshipGrpcClient::FriendshipGrpcClient(
-    const std::shared_ptr<grpc::Channel>& channel, std::chrono::milliseconds timeout
+    const std::shared_ptr<grpc::Channel>& channel,
+    std::chrono::milliseconds timeout
 )
     : timeout_(timeout)
     , stub_(friendship::FriendshipService::NewStub(channel))

@@ -2,7 +2,9 @@
 #define CLIENT_PORTS_DRIVING_CHAT_SESSION_HPP
 
 #include "core/ports/driving/chat_service.hpp"
+#include "core/ports/driving/chat_history_service.hpp"
 #include "core/ports/driving/event_stream.hpp"
+#include "core/ports/driving/messaging_service.hpp"
 
 namespace client::ports::driving
 {
@@ -14,6 +16,9 @@ struct ChatUseCases
     ICloseChat& close_chat;
     IGetMyChats& get_my_chats;
     ISubscribeEvents& subscribe_events;
+    ISendMessage& send_message;
+    IGetChatHistory& history;
+    ICancelIncomingTransfer& cancel_incoming;
 };
 
 class IChatSession

@@ -2,9 +2,12 @@
 #define CLIENT_PORTS_DTO_SERVER_DTOS_HPP
 
 #include "core/domain/chat/local_chat.hpp"
+#include "core/domain/chat/local_message.hpp"
 #include "core/domain/shared/errors.hpp"
+#include "core/ports/driven/progress_reporter.hpp"
 #include "shared/dh_public_key.hpp"
 #include "shared/encrypted_fragment.hpp"
+#include "shared/transfer_id.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,6 +16,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <variant>
 
 namespace client::ports
@@ -90,6 +94,8 @@ struct SendFragmentCommand
     shd::EncryptedFragment::PayloadType payload_type;
     std::optional<shd::InitializationVector> iv;
     std::span<const std::byte> ciphertext;
+    std::optional<std::string_view> file_name {};
+    std::optional<std::uint32_t> plaintext_size {};
 };
 
 struct AckFragmentCommand
@@ -98,6 +104,14 @@ struct AckFragmentCommand
     shd::UserId sender;
     shd::MessageId message;
     std::uint32_t chunk_index;
+    bool final_file_chunk {};
+};
+
+struct CancelTransferCommand
+{
+    shd::ChatId chat;
+    shd::MessageId message;
+    std::optional<shd::UserId> sender;
 };
 
 struct PeerJoined
@@ -111,13 +125,15 @@ struct ChatClosed
     shd::ChatId chat;
 };
 
-using ServerEvent = std::variant<PeerJoined, ChatClosed, shd::EncryptedFragment>;
+using ServerEvent = std::variant<PeerJoined, ChatClosed, shd::EncryptedFragment, shd::TransferCancelled>;
 
 struct EventCallbacks
 {
     // Called on the stream worker. Callbacks must not throw or destroy the subscription.
     std::function<void(const ServerEvent&)> on_event;
     std::function<void(const domain::ServerError&)> on_error;
+    std::function<void(const domain::LocalMessage&)> on_message {};
+    ProgressReporter on_progress {};
 };
 
 class IEventSubscription
