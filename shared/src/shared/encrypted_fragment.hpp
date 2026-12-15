@@ -1,6 +1,7 @@
 #ifndef SHARED_ENCRYPTED_FRAGMENT_HPP
 #define SHARED_ENCRYPTED_FRAGMENT_HPP
 
+#include "chat_config.hpp"
 #include "ids.hpp"
 #include "iv.hpp"
 #include "timestamp.hpp"
@@ -9,6 +10,7 @@
 #include <cstdint>
 #include <expected>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -24,6 +26,7 @@ enum class FragmentError : std::uint8_t
     PayloadTooLarge,
     IvRequired,
     IvSizeMismatch,
+    InvalidMetadata,
 };
 
 [[nodiscard]]
@@ -46,6 +49,8 @@ constexpr auto error_message(FragmentError err) noexcept
             return "IV is required for the selected cipher mode.";
         case FragmentError::IvSizeMismatch:
             return "IV length does not match cipher config.";
+        case FragmentError::InvalidMetadata:
+            return "Invalid fragment type, index, or file name.";
     }
     return "Invalid encrypted fragment.";
 }
@@ -53,9 +58,29 @@ constexpr auto error_message(FragmentError err) noexcept
 class EncryptedFragment final
 {
 public:
-    enum class PayloadType : std::uint8_t { File, Text };
+    enum class PayloadType : std::uint8_t
+    {
+        File,
+        Text
+    };
 
     static constexpr std::size_t max_payload_bytes { 2UZ * 1024UZ * 1024UZ }; // 2 MiB
+
+    [[nodiscard]] static auto valid_file_name(std::string_view name) noexcept -> bool;
+
+    [[nodiscard]]
+    static auto valid_metadata(
+        PayloadType type, std::uint32_t index, bool is_last,
+        std::optional<std::string_view> file_name
+    ) noexcept -> bool;
+
+    [[nodiscard]]
+    static auto valid_ciphertext_size(
+        ChatConfig config,
+        bool last,
+        std::size_t ciphertext_size,
+        std::optional<std::uint32_t> plaintext_size
+    ) noexcept -> bool;
 
 private:
     MessageId message_id_;
@@ -67,6 +92,8 @@ private:
     bool is_last_chunk_ { true };
     PayloadType payload_type_ { PayloadType::Text };
     std::vector<std::byte> payload_{};
+    std::optional<std::string> file_name_;
+    std::optional<std::uint32_t> plaintext_size_;
 
     EncryptedFragment(
         MessageId message_id,
@@ -77,7 +104,9 @@ private:
         std::uint32_t chunk_index,
         bool is_last_chunk,
         PayloadType payload_type,
-        std::vector<std::byte> payload
+        std::vector<std::byte> payload,
+        std::optional<std::string> file_name,
+        std::optional<std::uint32_t> plaintext_size
     ) noexcept;
 
 public:
@@ -91,7 +120,9 @@ public:
         std::uint32_t chunk_index,
         bool is_last_chunk,
         PayloadType payload_type,
-        std::vector<std::byte> payload
+        std::vector<std::byte> payload,
+        std::optional<std::string> file_name = {},
+        std::optional<std::uint32_t> plaintext_size = {}
     ) noexcept -> std::expected<EncryptedFragment, FragmentError>;
 
     [[nodiscard]] auto message_id() const noexcept -> MessageId;
@@ -103,6 +134,8 @@ public:
     [[nodiscard]] auto is_last_chunk() const noexcept -> bool;
     [[nodiscard]] auto payload_type() const noexcept -> PayloadType;
     [[nodiscard]] auto payload() const noexcept -> std::span<const std::byte>;
+    [[nodiscard]] auto file_name() const noexcept -> const std::optional<std::string>&;
+    [[nodiscard]] auto plaintext_size() const noexcept -> std::optional<std::uint32_t>;
 
     [[nodiscard]] auto take_payload() && noexcept -> std::vector<std::byte>;
 };
