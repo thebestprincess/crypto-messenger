@@ -216,7 +216,8 @@ auto InMemoryMessageBroker::file_delivery(const shd::TransferId& id)
     return Pending;
 }
 
-auto InMemoryMessageBroker::claim_cancellation(shd::UserId user) -> std::optional<shd::TransferCancelled>
+auto InMemoryMessageBroker::claim_cancellation(shd::UserId user)
+    -> std::optional<shd::TransferCancelled>
 {
     const std::scoped_lock lock { mutex_ };
     if (cancellation_count_ == 0)
@@ -235,7 +236,11 @@ auto InMemoryMessageBroker::claim_cancellation(shd::UserId user) -> std::optiona
     return std::nullopt;
 }
 
-auto InMemoryMessageBroker::acknowledge_cancellation(shd::UserId user, const shd::TransferId& id) -> bool
+auto InMemoryMessageBroker::acknowledge_cancellation(
+    shd::UserId user,
+    const shd::TransferId& id
+)
+    -> bool
 {
     const std::scoped_lock lock { mutex_ };
     const auto file { files_.find(id) };

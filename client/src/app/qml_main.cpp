@@ -8,7 +8,8 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 
-auto main(int argc, char** argv) -> int
+auto main(int argc, char** argv)
+    -> int
 try
 {
     QGuiApplication application(argc, argv);

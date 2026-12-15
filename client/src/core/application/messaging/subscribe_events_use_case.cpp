@@ -13,10 +13,13 @@ namespace
 {
 
 auto handle_fragment(
-    const shd::EncryptedFragment& fragment, const shd::SessionToken& token,
-    ReceiveMessageUseCase& receive, ports::driven::IAckFragment& ack,
+    const shd::EncryptedFragment& fragment,
+    const shd::SessionToken& token,
+    ReceiveMessageUseCase& receive,
+    ports::driven::IAckFragment& ack,
     const ports::EventCallbacks& callbacks
-) -> bool
+)
+    -> bool
 {
     bool attempted_final_ack {};
     const bool final_file_chunk { fragment.is_last_chunk()
@@ -69,7 +72,8 @@ auto process_event(
     const shd::SessionToken& token,
     LocalChatSync& chats,
     ports::driving::IChatKeyExchange& keys
-) -> ports::ServerResult<bool>
+)
+    -> ports::ServerResult<bool>
 {
     using State = domain::LocalChat::State;
     const auto* joined { std::get_if<ports::PeerJoined>(&event) };

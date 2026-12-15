@@ -52,7 +52,8 @@ public:
         , subscribe(dependencies.subscribe_events, sync, keys, receive, dependencies.ack_fragment, dependencies.transfers)
     {}
 
-    [[nodiscard]] auto chat_use_cases() -> ports::driving::ChatUseCases override
+    [[nodiscard]] auto chat_use_cases()
+        -> ports::driving::ChatUseCases override
     {
         return {create, connect, close, get_chats, subscribe, send, history, receive};
     }
@@ -81,7 +82,8 @@ auto open_chat_session(
     const ChatProfilePorts& dependencies,
     const Config& config,
     std::string_view login
-) -> ports::ServerResult<std::unique_ptr<ports::driving::IChatSession>>
+)
+    -> ports::ServerResult<std::unique_ptr<ports::driving::IChatSession>>
 {
     auto path { adapters::driven::initialize_chat_database(config.data_directory, login) };
     if (!path)

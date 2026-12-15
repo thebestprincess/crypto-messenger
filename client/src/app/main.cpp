@@ -4,7 +4,8 @@
 #include <cstdlib>
 #include <print>
 
-auto main(int argc, char** argv) -> int
+auto main(int argc, char** argv)
+    -> int
 try
 {
     return client::app::run_client(client::app::load_config(argc, argv, CLIENT_DATA_DIRECTORY),

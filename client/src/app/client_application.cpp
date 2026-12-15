@@ -23,7 +23,11 @@
 namespace client::app
 {
 
-auto run_client(const Config& config, const RunClientUi& run_ui) -> int
+auto run_client(
+    const Config& config,
+    const RunClientUi& run_ui
+)
+    -> int
 {
     namespace driven = client::adapters::driven;
 

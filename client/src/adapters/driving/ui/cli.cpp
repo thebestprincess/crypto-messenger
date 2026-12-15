@@ -279,7 +279,8 @@ auto list_chats(
     }
 }
 
-auto read_chat_config() -> std::optional<shd::ChatConfig>
+auto read_chat_config()
+    -> std::optional<shd::ChatConfig>
 {
     std::print("Algorithm (default rc5_32_12_16)");
     for (const auto algorithm : magic_enum::enum_values<shd::Algorithm>())
