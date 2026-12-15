@@ -2,6 +2,7 @@ build
 .cache
 logs
 .env
+/client/data/
 
-# Zed
+# IDE
 .zed
