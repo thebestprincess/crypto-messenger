@@ -43,7 +43,10 @@ template<domain::CipherMode Mode>
 class MessageCipher final : public ports::driven::IMessageCipher
 {
 public:
-    MessageCipher(std::span<const std::byte> key, shd::Padding padding)
+    MessageCipher(
+        std::span<const std::byte> key,
+        shd::Padding padding
+    )
         : padding_(padding)
     {
         mode_.set_key(key);
@@ -53,7 +56,8 @@ public:
         std::span<const std::byte> plaintext,
         const std::optional<shd::InitializationVector>& state,
         bool last
-    ) -> ports::ServerResult<CipherChunk> override
+    )
+        -> ports::ServerResult<CipherChunk> override
     {
         const auto count { last ? domain::padding_size<block_size>(plaintext.size(), padding_) : 0UZ };
         if (!valid_state(state) || (!last && plaintext.size() % block_size != 0)
@@ -62,6 +66,7 @@ public:
         {
             return std::unexpected(ServerError { ServerErrorKind::InvalidRequest, "Invalid plaintext chunk or cipher state" });
         }
+
         const auto iv { state_bytes(state) };
         std::vector<std::byte> output(plaintext.size() + count);
         if (count != 0)
@@ -73,6 +78,7 @@ public:
             }
             plaintext = output;
         }
+
         const auto next { mode_.encrypt_blocks(plaintext, output, iv) };
         return CipherChunk { std::move(output), continuation(next, last) };
     }
@@ -82,7 +88,8 @@ public:
         const std::optional<shd::InitializationVector>& state,
         bool last,
         std::optional<std::uint32_t> plaintext_size
-    ) -> ports::ServerResult<CipherChunk> override
+    )
+        -> ports::ServerResult<CipherChunk> override
     {
         if (!valid_state(state) || ciphertext.empty()
             || ((!last || padding_ != shd::Padding::None) && ciphertext.size() % block_size != 0)
@@ -152,7 +159,10 @@ auto open_mode(shd::ChatConfig config, std::span<const std::byte> key)
 
 } // namespace
 
-auto CryptoProvider::open(shd::ChatConfig config, std::span<const std::byte> key)
+auto CryptoProvider::open(
+    shd::ChatConfig config,
+    std::span<const std::byte> key
+)
     const -> ports::ServerResult<std::unique_ptr<ports::driven::IMessageCipher>>
 {
     if (key.size() != shd::get_key_size_bytes(config.algorithm()))
