@@ -1,6 +1,7 @@
 #pragma once
 
 #include "shared/encrypted_fragment.hpp"
+#include "shared/transfer_id.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -13,6 +14,21 @@ enum class BrokerError
 {
     Full,
     Unavailable,
+    Cancelled,
+};
+
+enum class CancelTransferError
+{
+    NotFound,
+    Finished
+};
+
+enum class FileDeliveryState
+{
+    Pending,
+    Delivered,
+    Cancelled,
+    Disconnected
 };
 
 struct FragmentId
@@ -37,6 +53,29 @@ public:
 
     [[nodiscard]] virtual auto acknowledge(shd::UserId recipient, const FragmentId& id)
         -> bool = 0;
+
+    [[nodiscard]] virtual auto cancel_file(
+        const shd::TransferId& id,
+        shd::UserId recipient,
+        bool by_sender
+    ) -> std::expected<void, CancelTransferError> = 0;
+
+    virtual auto cancel_files_for_disconnect(
+        shd::ChatId chat,
+        shd::UserId user
+    ) -> void = 0;
+
+    [[nodiscard]] virtual auto file_delivery(const shd::TransferId& id)
+        -> std::optional<FileDeliveryState> = 0;
+
+    [[nodiscard]] virtual auto claim_cancellation(shd::UserId user)
+        -> std::optional<shd::TransferCancelled> = 0;
+
+    [[nodiscard]]
+    virtual auto acknowledge_cancellation(
+        shd::UserId user,
+        const shd::TransferId& id
+    ) -> bool = 0;
 
     virtual void release(shd::UserId recipient) = 0;
 };

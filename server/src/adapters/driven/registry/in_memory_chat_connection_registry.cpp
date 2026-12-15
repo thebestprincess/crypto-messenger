@@ -42,13 +42,13 @@ auto InMemoryChatConnectionRegistry::detach(
     }
 
     auto& users { it->second };
-    std::erase(users, user);
+    const auto removed { std::erase(users, user) };
     if (users.empty())
     {
         connections_.erase(chat);
     }
 
-    return true;
+    return removed != 0;
 }
 
 auto InMemoryChatConnectionRegistry::detach_all(shd::ChatId chat)
