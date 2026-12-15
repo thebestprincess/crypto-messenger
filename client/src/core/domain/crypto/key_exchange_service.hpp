@@ -14,6 +14,7 @@ namespace client::domain
 class DhService final
 {
 public:
+    static constexpr std::size_t private_key_size { 32UZ };
     using PublicKey = std::array<std::byte, shd::DhPublicKey::key_size>;
 
     struct KeyPair final

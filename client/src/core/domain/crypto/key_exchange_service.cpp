@@ -15,7 +15,6 @@ namespace
 
 using BigInt = boost::multiprecision::cpp_int;
 
-constexpr auto private_key_size { 32UZ };
 constexpr auto group_size { DhService::PublicKey{}.size() };
 
 auto import_unsigned(std::span<const std::byte> bytes)
