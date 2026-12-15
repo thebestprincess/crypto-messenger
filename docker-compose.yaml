@@ -9,5 +9,33 @@ services:
       - pg_data:/var/lib/postgresql
       - ./server/migrations:/docker-entrypoint-initdb.d
 
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_DEFAULT_USER:-messenger}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_DEFAULT_PASS:-messenger-dev}"
+      RABBITMQ_DEFAULT_VHOST: "${RABBITMQ_DEFAULT_VHOST:-/}"
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  sqlite:
+    image: keinos/sqlite3:latest
+    profiles: [client-tools]
+    user: "${SQLITE_UID:-1000}:${SQLITE_GID:-1000}"
+    working_dir: /data
+    volumes:
+      - ./client/data:/data
+      - ./client/migrations:/migrations:ro
+    command:
+      - /usr/bin/sqlite3
+      - -bail
+      - /data/client.db
+      - .read /migrations/001_create_local_chats.sql
+      - .read /migrations/002_create_local_messages.sql
+
 volumes:
   pg_data:
+  rabbitmq_data:
