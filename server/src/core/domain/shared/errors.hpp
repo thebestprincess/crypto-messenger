@@ -89,11 +89,16 @@ enum class ChatError : std::uint8_t
 
 enum class MessageError : std::uint8_t
 {
+    TransferCancelled,
+    TransferFinished,
+    TransferNotFound,
     InvalidFragment,
     InvalidIv,
     ChatNotFound,
     NotAChatMember,
     ChatNotActive,
+    SenderDisconnected,
+    PeerDisconnected,
     BrokerFull,
     BrokerUnavailable,
     InternalError,
