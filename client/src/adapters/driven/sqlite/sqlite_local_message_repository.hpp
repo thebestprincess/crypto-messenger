@@ -25,7 +25,13 @@ public:
     [[nodiscard]] auto find_for_chat(shd::ChatId chat) const
         -> std::expected<std::vector<domain::LocalMessage>, ports::driven::LocalMessageRepositoryError> override;
 
+    [[nodiscard]] auto read_for_chat(shd::ChatId chat)
+        -> std::expected<std::vector<domain::LocalMessage>, ports::driven::LocalMessageRepositoryError> override;
+
 private:
+    [[nodiscard]] auto query_messages(std::int64_t chat) const
+        -> std::expected<std::vector<domain::LocalMessage>, ports::driven::LocalMessageRepositoryError>;
+
     mutable std::mutex mutex_;
     SQLite::Database db_;
 };

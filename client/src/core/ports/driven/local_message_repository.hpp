@@ -34,6 +34,10 @@ public:
 
     [[nodiscard]] virtual auto find_for_chat(shd::ChatId chat) const
         -> std::expected<std::vector<domain::LocalMessage>, LocalMessageRepositoryError> = 0;
+
+    // Load the displayed history and clear its unread count in one transaction.
+    [[nodiscard]] virtual auto read_for_chat(shd::ChatId chat)
+        -> std::expected<std::vector<domain::LocalMessage>, LocalMessageRepositoryError> = 0;
 };
 
 } // namespace client::ports::driven

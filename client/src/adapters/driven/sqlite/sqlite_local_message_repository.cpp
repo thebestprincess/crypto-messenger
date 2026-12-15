@@ -222,6 +222,44 @@ auto SqliteLocalMessageRepository::find_for_chat(shd::ChatId chat) const
     }
 
     const std::scoped_lock lock(mutex_);
+    return query_messages(static_cast<std::int64_t>(chat.value()));
+}
+
+auto SqliteLocalMessageRepository::read_for_chat(shd::ChatId chat)
+    -> std::expected<std::vector<LocalMessage>, Error>
+{
+    if (!std::in_range<std::int64_t>(chat.value()))
+    {
+        return std::unexpected(Error::ValueOutOfRange);
+    }
+
+    const std::scoped_lock lock(mutex_);
+    try
+    {
+        const auto id { static_cast<std::int64_t>(chat.value()) };
+        SQLite::Transaction transaction(db_);
+        SQLite::Statement mark_read(
+            db_,
+            "UPDATE local_chats SET unread_count = 0 WHERE chat_id = ?1 AND unread_count > 0"
+        );
+        mark_read.bind(1, id);
+        mark_read.exec();
+        auto messages { query_messages(id) };
+        if (messages)
+        {
+            transaction.commit();
+        }
+        return messages;
+    }
+    catch (const SQLite::Exception&)
+    {
+        return std::unexpected(Error::StorageFailure);
+    }
+}
+
+auto SqliteLocalMessageRepository::query_messages(std::int64_t chat) const
+    -> std::expected<std::vector<LocalMessage>, Error>
+{
     try
     {
         SQLite::Statement select(db_, R"sql(
@@ -230,7 +268,7 @@ auto SqliteLocalMessageRepository::find_for_chat(shd::ChatId chat) const
             WHERE chat_id = ?1
             ORDER BY sent_at_us, sender_id, message_id
         )sql");
-        select.bind(1, static_cast<std::int64_t>(chat.value()));
+        select.bind(1, chat);
         std::vector<LocalMessage> messages;
         while (select.executeStep())
         {
