@@ -1,5 +1,6 @@
 #include "send_message_use_case.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cstring>
 #include <limits>
@@ -136,7 +137,13 @@ auto SendMessageUseCase::execute(
     std::optional<shd::InitializationVector> state;
     if (const auto iv_size { shd::get_iv_size_bytes(config.algorithm(), config.mode()) }; iv_size != 0)
     {
-        const auto initial_iv { shd::InitializationVector::generate(iv_size) };
+        auto initial_iv { shd::InitializationVector::generate(iv_size) };
+        while (config.mode() == shd::Mode::RandomDelta && initial_iv
+            && std::ranges::all_of(initial_iv->bytes().subspan(shd::get_block_size_bytes(config.algorithm())),
+                                   [](std::byte byte) { return byte == std::byte{}; }))
+        {
+            initial_iv = shd::InitializationVector::generate(iv_size);
+        }
         if (!initial_iv)
         {
             return std::unexpected(ServerError { ServerErrorKind::InvalidRequest, "Could not generate the initial IV" });

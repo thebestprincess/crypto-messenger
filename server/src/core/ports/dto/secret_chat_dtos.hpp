@@ -29,6 +29,7 @@ enum class CipherMode
     CIPHER_MODE_CFB = 4,
     CIPHER_MODE_OFB = 5,
     CIPHER_MODE_CTR = 6,
+    CIPHER_MODE_RANDOM_DELTA = 7,
 };
 
 enum class PaddingMode

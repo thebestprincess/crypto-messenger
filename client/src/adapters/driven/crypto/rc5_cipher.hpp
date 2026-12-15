@@ -28,6 +28,7 @@
 #include <cstdint>
 #include <span>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 namespace client::crypto
@@ -151,13 +152,11 @@ private:
         const std::size_t steps { 3UZ * std::max(t_, c) };
         for (auto step { 0UZ }; step < steps; ++step)
         {
+            A = S_[i] = std::rotl(static_cast<uint_word_t>(S_[i] + A + B), 3);
+
             const uint_word_t sum_ab { static_cast<uint_word_t>(A + B) };
-
-            const int shift1 { static_cast<int>(3U & (w_ - 1U)) };
-            A = S_[i] = std::rotl(static_cast<uint_word_t>(S_[i] + sum_ab), shift1);
-
-            const int shift2 { static_cast<int>(sum_ab) };
-            B = L[j] = std::rotl(static_cast<uint_word_t>(L[j] + sum_ab), shift2);
+            const int shift { static_cast<int>(sum_ab & static_cast<uint_word_t>(w_ - 1U)) };
+            B = L[j] = std::rotl(static_cast<uint_word_t>(L[j] + sum_ab), shift);
 
             i = (i + 1UZ) % t_;
             j = (j + 1UZ) % c;

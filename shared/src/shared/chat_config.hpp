@@ -24,7 +24,7 @@ enum class Algorithm : std::uint8_t
     RC5_32_20_16,
     RC5_64_20_32,
 };
-enum class Mode : std::uint8_t { ECB, CBC, PCBC, OFB, CFB, CTR };
+enum class Mode : std::uint8_t { ECB, CBC, PCBC, OFB, CFB, CTR, RandomDelta };
 enum class Padding : std::uint8_t { None, Zeros, ANSI_X923, PKCS7, ISO_10126 };
 
 enum class ConfigError : std::uint8_t
@@ -42,6 +42,7 @@ constexpr bool mode_allows_padding(Mode mode) noexcept
         case Mode::OFB:
         case Mode::CFB:
         case Mode::CTR:
+        case Mode::RandomDelta:
             return false;
         case Mode::ECB:
         case Mode::CBC:
@@ -105,10 +106,18 @@ constexpr auto get_block_size_bytes(Algorithm algo) noexcept
 }
 
 [[nodiscard]]
-constexpr auto get_iv_size_bytes(Algorithm algo, Mode mode) noexcept
+constexpr auto get_iv_size_bytes(
+    Algorithm algo,
+    Mode mode
+) noexcept
     -> std::size_t
 {
-    return mode == Mode::ECB ? 0UZ : get_block_size_bytes(algo);
+    if (mode == Mode::ECB)
+    {
+        return 0UZ;
+    }
+    const auto block_size { get_block_size_bytes(algo) };
+    return mode == Mode::RandomDelta ? block_size + block_size / 2 : block_size;
 }
 
 [[nodiscard]]
@@ -210,6 +219,7 @@ constexpr auto mode_to_sv(Mode mode) noexcept
         case Mode::OFB: return "ofb";
         case Mode::CFB: return "cfb";
         case Mode::CTR: return "ctr";
+        case Mode::RandomDelta: return "random_delta";
     }
     std::unreachable();
 }
@@ -249,6 +259,10 @@ constexpr auto algorithm_to_sv(Algorithm algo) noexcept
 constexpr auto mode_from_string(std::string_view mode) noexcept
     -> std::optional<Mode>
 {
+    if (std::ranges::equal(mode, mode_to_sv(Mode::RandomDelta), magic_enum::case_insensitive))
+    {
+        return Mode::RandomDelta;
+    }
     return magic_enum::enum_cast<Mode>(mode, magic_enum::case_insensitive);
 }
 

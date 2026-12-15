@@ -55,6 +55,7 @@ auto to_proto(shd::Mode value) noexcept -> pb::CipherMode
     case CFB: return pb::CIPHER_MODE_CFB;
     case OFB: return pb::CIPHER_MODE_OFB;
     case CTR: return pb::CIPHER_MODE_CTR;
+    case RandomDelta: return pb::CIPHER_MODE_RANDOM_DELTA;
     }
     return pb::CIPHER_MODE_UNSPECIFIED;
 }

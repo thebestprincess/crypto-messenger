@@ -37,6 +37,7 @@ auto to_domain_chat_config(const ports::ChatConfig& config)
         case CIPHER_MODE_CFB: mode = shd::Mode::CFB; break;
         case CIPHER_MODE_OFB: mode = shd::Mode::OFB; break;
         case CIPHER_MODE_CTR: mode = shd::Mode::CTR; break;
+        case CIPHER_MODE_RANDOM_DELTA: mode = shd::Mode::RandomDelta; break;
         case CIPHER_MODE_UNSPECIFIED:
         default:
             return std::unexpected(domain::ChatError::InvalidConfig);

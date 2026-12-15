@@ -37,6 +37,13 @@ auto choice(std::string_view key, QString title)
     return {{QStringLiteral("key"), label(key)}, {QStringLiteral("title"), std::move(title)}};
 }
 
+auto mode_label(shd::Mode mode) -> QString
+{
+    return mode == shd::Mode::RandomDelta
+        ? QStringLiteral("Random Delta")
+        : label(shd::mode_to_sv(mode)).toUpper();
+}
+
 auto chat_row(const ports::ChatSummary& chat)
     -> QVariantMap
 {
@@ -46,7 +53,7 @@ auto chat_row(const ports::ChatSummary& chat)
         {QStringLiteral("name"), QString::fromStdString(chat.name)},
         {QStringLiteral("state"), static_cast<int>(chat.state)},
         {QStringLiteral("unread"), QVariant::fromValue(chat.unread_count)},
-        {QStringLiteral("mode"), label(shd::mode_to_sv(chat.config.mode())).toUpper()},
+        {QStringLiteral("mode"), mode_label(chat.config.mode())},
         {QStringLiteral("padding"), label(shd::padding_to_sv(chat.config.pad())).toUpper()},
         {QStringLiteral("algorithm"), label(shd::algorithm_to_sv(chat.config.algorithm())).toUpper()}
     };
@@ -199,8 +206,7 @@ auto QuickClient::modes() const
     QVariantList result;
     for (const auto mode : magic_enum::enum_values<shd::Mode>())
     {
-        const auto key { shd::mode_to_sv(mode) };
-        result.append(choice(key, label(key).toUpper()));
+        result.append(choice(shd::mode_to_sv(mode), mode_label(mode)));
     }
     return result;
 }

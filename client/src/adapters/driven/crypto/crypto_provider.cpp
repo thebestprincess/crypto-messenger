@@ -5,6 +5,8 @@
 #include "core/domain/crypto/paddings.hpp"
 #include "rc5_cipher.hpp"
 
+#include <algorithm>
+
 namespace client::adapters::driven
 {
 namespace
@@ -123,7 +125,18 @@ private:
 
     static auto valid_state(const std::optional<shd::InitializationVector>& state) -> bool
     {
-        return state_bytes(state).size() == Mode::IvSize;
+        const auto bytes { state_bytes(state) };
+        if (bytes.size() != Mode::IvSize)
+        {
+            return false;
+        }
+        if constexpr (Mode::IvSize > block_size)
+        {
+            // Random Delta appends the nonzero step to its block-sized counter.
+            return std::ranges::any_of(bytes.subspan(block_size),
+                                       [](std::byte byte) { return byte != std::byte{}; });
+        }
+        return true;
     }
 
     static auto continuation(std::span<const std::byte> next, bool last)
@@ -153,6 +166,7 @@ auto open_mode(shd::ChatConfig config, std::span<const std::byte> key)
     case shd::Mode::CFB: return std::make_unique<MessageCipher<domain::CFB<Cipher>>>(key, padding);
     case shd::Mode::OFB: return std::make_unique<MessageCipher<domain::OFB<Cipher>>>(key, padding);
     case shd::Mode::CTR: return std::make_unique<MessageCipher<domain::CTR<Cipher>>>(key, padding);
+    case shd::Mode::RandomDelta: return std::make_unique<MessageCipher<domain::RandomDelta<Cipher>>>(key, padding);
     }
     std::unreachable();
 }

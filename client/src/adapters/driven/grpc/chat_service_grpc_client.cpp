@@ -36,6 +36,7 @@ constexpr std::array modes
     std::pair{ shd::Mode::CFB, chat_rpc::CIPHER_MODE_CFB },
     std::pair{ shd::Mode::OFB, chat_rpc::CIPHER_MODE_OFB },
     std::pair{ shd::Mode::CTR, chat_rpc::CIPHER_MODE_CTR },
+    std::pair{ shd::Mode::RandomDelta, chat_rpc::CIPHER_MODE_RANDOM_DELTA },
 };
 constexpr std::array paddings
 {

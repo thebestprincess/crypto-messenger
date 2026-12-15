@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS local_chats (
         )),
     CONSTRAINT chk_local_chat_padding_with_cipher_mode
         CHECK (
-            (mode IN ('ofb', 'cfb', 'ctr') AND padding = 'none')
+            (mode IN ('ofb', 'cfb', 'ctr', 'random_delta') AND padding = 'none')
             OR
             (mode IN ('ecb', 'cbc', 'pcbc') AND padding IN ('zeros', 'ansi_x923', 'pkcs7', 'iso_10126'))
         ),

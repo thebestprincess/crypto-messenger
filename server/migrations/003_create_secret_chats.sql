@@ -1,7 +1,7 @@
 CREATE TYPE chat_state AS ENUM ('created', 'waiting_for_peer', 'active', 'closed');
 CREATE TYPE chat_role AS ENUM ('creator', 'member');
 CREATE TYPE cipher_algorithm AS ENUM ('camellia128', 'camellia192', 'camellia256', 'rc5_32_12_16', 'rc5_32_20_16', 'rc5_64_20_32');
-CREATE TYPE cipher_mode AS ENUM ('ecb', 'cbc', 'pcbc', 'ofb', 'cfb', 'ctr');
+CREATE TYPE cipher_mode AS ENUM ('ecb', 'cbc', 'pcbc', 'ofb', 'cfb', 'ctr', 'random_delta');
 CREATE TYPE padding_mode AS ENUM ('none', 'zeros', 'pkcs7', 'ansi_x923', 'iso_10126');
 
 CREATE TABLE secret_chats (
@@ -19,7 +19,7 @@ CREATE TABLE secret_chats (
         CHECK (char_length(name) BETWEEN 1 AND 32),
     CONSTRAINT chk_padding_with_cipher_mode
         CHECK (
-            (cipher_mode IN ('ofb', 'cfb', 'ctr') AND padding_mode = 'none')
+            (cipher_mode IN ('ofb', 'cfb', 'ctr', 'random_delta') AND padding_mode = 'none')
             OR
             (cipher_mode IN ('ecb', 'cbc', 'pcbc') AND padding_mode IN ('zeros', 'pkcs7', 'ansi_x923', 'iso_10126'))
         ),
