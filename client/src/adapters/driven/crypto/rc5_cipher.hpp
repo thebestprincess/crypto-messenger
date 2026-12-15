@@ -34,7 +34,6 @@ namespace client::crypto
 {
 // little-endian convention
 
-
 template <
     std::uint8_t WORD_SIZE = 32,
     std::uint8_t N_ROUNDS = 12,
@@ -97,8 +96,8 @@ public:
     ) const
     {
         validate_blocks(in_block, out_block);
-        const auto [a, b] = load_block(in_block);
-        const auto [ca, cb] = encrypt_words(a, b);
+        const auto [a, b] { load_block(in_block) };
+        const auto [ca, cb] { encrypt_words(a, b) };
         store_block(ca, cb, out_block);
     }
 
@@ -108,8 +107,8 @@ public:
     ) const
     {
         validate_blocks(in_block, out_block);
-        const auto [ca, cb] = load_block(in_block);
-        const auto [a, b] = decrypt_words(ca, cb);
+        const auto [ca, cb] { load_block(in_block) };
+        const auto [a, b] { decrypt_words(ca, cb) };
         store_block(a, b, out_block);
     }
 
@@ -213,7 +212,7 @@ private:
     constexpr auto encrypt_words(
         uint_word_t plain_a,
         uint_word_t plain_b
-    ) noexcept
+    ) const noexcept
         -> std::pair<uint_word_t, uint_word_t>
     {
         uint_word_t A { static_cast<uint_word_t>(plain_a + S_[0]) };
@@ -235,7 +234,7 @@ private:
     constexpr auto decrypt_words(
         uint_word_t cipher_a,
         uint_word_t cipher_b
-    ) noexcept
+    ) const noexcept
         -> std::pair<uint_word_t, uint_word_t>
     {
         uint_word_t A { cipher_a };
