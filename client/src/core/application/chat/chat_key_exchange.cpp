@@ -36,9 +36,11 @@ auto storage_error()
 } // namespace
 
 ChatKeyExchange::ChatKeyExchange(
-    ports::driven::ILocalChatRepository& chats
+    ports::driven::ILocalChatRepository& chats,
+    ports::driven::ISessionKeyStore& store
 )
     : chats_(chats)
+    , store_(store)
 {}
 
 auto ChatKeyExchange::prepare(shd::ChatId chat)
@@ -61,19 +63,33 @@ auto ChatKeyExchange::prepare(shd::ChatId chat)
     {
         return storage_error();
     }
-    if (*saved)
+    if (*saved && (**saved).state() == State::Closed)
     {
-        if ((**saved).state() == State::Closed)
-        {
-            return closed_chat();
-        }
-        if ((**saved).state() == State::Active)
+        return closed_chat();
+    }
+
+    auto restored { store_.load(chat) };
+    if (!restored)
+    {
+        return std::unexpected(restored.error());
+    }
+    if (*restored)
+    {
+        const auto& exchange { **restored };
+        if (*saved && exchange.peer_key
+            && exchange.session_key.size() != shd::get_key_size_bytes((**saved).config().algorithm()))
         {
             return std::unexpected(ServerError {
-                ServerErrorKind::KeyExchange,
-                "The active chat's key is unavailable in this client session"
+                ServerErrorKind::KeyExchange, "The saved key does not match the chat's algorithm"
             });
         }
+        return exchanges_.try_emplace(chat, std::move(**restored)).first->second->public_key;
+    }
+    if (*saved && (**saved).state() == State::Active)
+    {
+        return std::unexpected(ServerError {
+            ServerErrorKind::KeyExchange, "This active chat has no saved key. Create a new secret chat to continue."
+        });
     }
 
     try
@@ -82,17 +98,12 @@ auto ChatKeyExchange::prepare(shd::ChatId chat)
         auto public_key { shd::DhPublicKey::create(pair.public_key) };
         if (public_key)
         {
-            const auto entry {
-                exchanges_.try_emplace(
-                    chat,
-                    Exchange {
-                        std::move(*public_key),
-                        std::move(pair.private_key),
-                        std::nullopt,
-                        {}
-                    }
-                ).first
-            };
+            Exchange exchange { std::move(*public_key), std::move(pair.private_key), std::nullopt, {} };
+            if (const auto persisted { store_.save(chat, exchange) }; !persisted)
+            {
+                return std::unexpected(persisted.error());
+            }
+            const auto entry { exchanges_.try_emplace(chat, std::move(exchange)).first };
             return entry->second->public_key;
         }
     }
@@ -152,9 +163,12 @@ auto ChatKeyExchange::complete(
         const auto secret { domain::DhService::evaluate_secret(exchange.private_key, peer_key.key()) };
         auto key { domain::DhService::get_key(secret, (**saved).config().algorithm()) };
 
-        exchange.peer_key.emplace(peer_key);
-        exchange.session_key = std::move(key);
-        exchange.private_key = {};
+        Exchange completed { exchange.public_key, {}, peer_key, std::move(key) };
+        if (const auto persisted { store_.save(chat, completed) }; !persisted)
+        {
+            return std::unexpected(persisted.error());
+        }
+        exchange = std::move(completed);
 
         return true;
     }
@@ -175,12 +189,39 @@ auto ChatKeyExchange::has_key(shd::ChatId chat) const
     return existing != exchanges_.end() && existing->second && !existing->second->session_key.empty();
 }
 
-auto ChatKeyExchange::close(shd::ChatId chat)
-    -> void
+auto ChatKeyExchange::read_key(shd::ChatId chat) const
+    -> ports::ServerResult<shd::SecureBuffer>
 {
     const std::scoped_lock lock(mutex_);
-    const auto entry { exchanges_.try_emplace(chat, std::nullopt).first };
-    entry->second.reset();
+    const auto existing { exchanges_.find(chat) };
+    if (existing != exchanges_.end() && !existing->second)
+    {
+        return closed_chat();
+    }
+    if (existing == exchanges_.end() || existing->second->session_key.empty())
+    {
+        return std::unexpected(ServerError {
+            ServerErrorKind::KeyExchange, "The chat's session key is unavailable"
+        });
+    }
+    return shd::SecureBuffer::from_span(existing->second->session_key.span());
+}
+
+auto ChatKeyExchange::close(shd::ChatId chat)
+    -> ports::ServerResult<void>
+{
+    const std::scoped_lock lock(mutex_);
+    exchanges_.try_emplace(chat, std::nullopt).first->second.reset();
+    if (cleared_.contains(chat))
+    {
+        return {};
+    }
+    const auto erased { store_.erase(chat) };
+    if (erased)
+    {
+        cleared_.insert(chat);
+    }
+    return erased;
 }
 
 } // namespace client::app

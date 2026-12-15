@@ -53,7 +53,10 @@ auto ConnectToChatUseCase::execute(
     }
     if (*saved == State::Closed)
     {
-        keys_.close(chat);
+        if (const auto erased { keys_.close(chat) }; !erased)
+        {
+            return std::unexpected(erased.error());
+        }
         return std::unexpected(domain::ServerError{
             domain::ServerErrorKind::ChatClosed,
             "Chat closed while connecting"

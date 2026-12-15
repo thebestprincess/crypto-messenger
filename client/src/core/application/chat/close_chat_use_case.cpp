@@ -26,14 +26,15 @@ auto CloseChatUseCase::execute(
     {
         return result;
     }
-    keys_.close(chat);
+
+    const auto erased { keys_.close(chat) };
     if (const auto saved { chats_.update_state(token, chat, domain::LocalChat::State::Closed) }; !saved)
     {
         auto error { saved.error() };
         error.message = "Server closed the chat. Local sync failed: " + error.message;
         return std::unexpected(std::move(error));
     }
-    return {};
+    return erased;
 }
 
 } // namespace client::app

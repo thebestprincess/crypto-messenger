@@ -19,7 +19,7 @@ public:
 
     [[nodiscard]] virtual auto has_key(shd::ChatId chat) const -> bool = 0;
 
-    virtual void close(shd::ChatId chat) = 0;
+    [[nodiscard]] virtual auto close(shd::ChatId chat) -> ServerResult<void> = 0;
 };
 
 } // namespace client::ports::driving
