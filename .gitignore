@@ -3,6 +3,7 @@ build
 logs
 .env
 /client/data/
+report
 
 # IDE
 .zed
