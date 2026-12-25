@@ -22,22 +22,18 @@ auto TimestampTz::to_zoned_string(std::string_view iana_tz) const
 auto TimestampTz::parse_iso8601(std::string_view input)
     -> std::expected<TimestampTz, TimestampError>
 {
-    std::istringstream in { std::string{input} };
-    sys_tp tp{};
-
-    in >> std::chrono::parse("%Y-%m-%dT%H:%M:%S%Z", tp);
-    if (!in.fail() && in.eof())
+    for (const auto* format : { "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S%Ez" })
     {
-        return TimestampTz{ tp };
-    }
-
-    in.clear();
-    in.seekg(0);
-    in >> std::chrono::parse("%Y-%m-%dT%H:%M:%S%z", tp);
-    if (!in.fail() && in.eof()) {
-        return TimestampTz{tp};
+        std::istringstream in { std::string{input} };
+        sys_tp tp {};
+        in >> std::chrono::parse(format, tp);
+        if (!in.fail() && in.peek() == std::char_traits<char>::eof())
+        {
+            return TimestampTz{ tp };
+        }
     }
 
     return std::unexpected(TimestampError::InvalidFormat);
 }
-};
+
+}; // namespace shd
