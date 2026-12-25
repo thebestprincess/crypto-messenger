@@ -29,7 +29,7 @@ enum class SecretChatError
     UnableToSetKey,
     InvalidName,
     InvalidNumberOfMembers,
-    NoCreator,
+    InvalidMemberRoles,
 };
 
 class SecretChat final
@@ -143,7 +143,8 @@ public:
 
 private:
     [[nodiscard]] static auto check_unique_members(members_view members) noexcept -> bool;
-    [[nodiscard]] static auto check_member_roles(members_view members) noexcept -> bool;
+    [[nodiscard]] static auto check_member_roles(members_view members, shd::UserId creator) noexcept -> bool;
+    [[nodiscard]] static auto check_keys_for_state(members_view members, State state) noexcept -> bool;
 };
 
 } // namespace server::domain

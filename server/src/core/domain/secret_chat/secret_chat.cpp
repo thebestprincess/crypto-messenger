@@ -134,14 +134,19 @@ auto SecretChat::restore(
     {
         return std::unexpected(SecretChatError::SelfChatNotAllowed);
     }
-    if (!check_member_roles(members))
+    if (!check_member_roles(members, creator))
     {
-        return std::unexpected(SecretChatError::NoCreator);
+        return std::unexpected(SecretChatError::InvalidMemberRoles);
     }
 
     if (name.size() < 1UZ || name.size() > name_length)
     {
         return std::unexpected(SecretChatError::InvalidName);
+    }
+
+    if (!check_keys_for_state(members, state))
+    {
+        return std::unexpected(SecretChatError::InvalidState);
     }
 
     return SecretChat(id, name, creator, state, config, std::move(members));
@@ -261,20 +266,51 @@ auto SecretChat::check_unique_members(members_view members) noexcept
     return true;
 }
 
-auto SecretChat::check_member_roles(members_view members) noexcept
+auto SecretChat::check_member_roles(
+    members_view members,
+    shd::UserId creator
+) noexcept
     -> bool
 {
-    bool has_creator { false };
-    for (const auto& member : members)
-    {
-        if (member.role() == SecretChatMember::Role::Creator)
+    using Role = SecretChatMember::Role;
+    const auto valid_roles {
+        [creator](const SecretChatMember& owner, const SecretChatMember& peer)
         {
-            has_creator = true;
-            break;
+            return owner.id() == creator && owner.role() == Role::Creator && peer.role() == Role::Member;
         }
-    }
+    };
+    return valid_roles(members.front(), members.back())
+        || valid_roles(members.back(), members.front());
+}
 
-    return has_creator;
+auto SecretChat::check_keys_for_state(
+    members_view members,
+    State state
+) noexcept
+    -> bool
+{
+    const auto keys {
+        std::ranges::count_if(
+            members,
+            [](const SecretChatMember& member)
+            {
+                return member.public_key().has_value();
+            }
+        )
+    };
+
+    switch (state)
+    {
+        case State::Created:
+            return keys == 0;
+        case State::Waiting_for_peer:
+            return keys == 1;
+        case State::Active:
+            return keys == std::ranges::ssize(members);
+        case State::Closed:
+            return true;
+    }
+    return false;
 }
 
 } // namespace server::domain
